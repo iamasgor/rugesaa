@@ -24,7 +24,7 @@ class GalleryAlbumResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Website';
 
-    protected static ?string $navigationLabel = 'Gallery';
+    protected static ?string $navigationLabel = 'Memories';
 
     protected static ?string $modelLabel = 'album';
 

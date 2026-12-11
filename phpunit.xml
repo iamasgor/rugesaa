@@ -35,5 +35,13 @@
         <env name="PAYSTATION_SANDBOX" value="true"/>
         <env name="PAYSTATION_MERCHANT_ID" value="test-merchant"/>
         <env name="PAYSTATION_PASSWORD" value="test-password"/>
+        <env name="SMS_ENABLED" value="false"/>
+        <env name="SMS_USER_ID" value=""/>
+        <env name="SMS_USER_PASSWORD" value=""/>
+        <env name="SMS_API_URL" value="https://sms.apinet.club/sendSms"/>
+        <env name="SMS_CAMPAIGN_TYPE" value="T"/>
+        <env name="SMS_ROUTE_ID" value="RT_Mask"/>
+        <env name="SMS_SENDER" value="RUGESAA"/>
+        <env name="PAYSTATION_PAY_WITH_CHARGE" value="false"/>
     </php>
 </phpunit>

@@ -2,14 +2,6 @@
     ['intro' => $intro, 'payment' => $payment, 'support' => $support, 'transparency' => $transparency] = $content;
 
     $selectedMethod = old('payment_method', '');
-    $bankRows = collect([
-        'Account Name' => $payment['account_name'] ?? null,
-        'Account Number' => $payment['account_number'] ?? null,
-        'Routing Number' => $payment['routing_number'] ?? null,
-        'Branch Address' => $payment['branch_address'] ?? null,
-        'Branch Email' => $payment['branch_email'] ?? null,
-        'Contact' => $payment['branch_phone'] ?? null,
-    ])->filter(fn (?string $value): bool => filled($value));
     $inputClass = 'min-h-12 rounded-xs border bg-white px-3 text-base text-ink focus:outline-2 focus:outline-offset-1 focus:outline-forest';
 @endphp
 
@@ -29,7 +21,7 @@
 
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div class="sm:col-span-2">
-                    <x-form.select name="fund" label="Select Donation Campaign *" placeholder="Choose a Campaign" :options="collect($funds)->mapWithKeys(fn ($fund) => [$fund->value => $fund->getLabel()])->all()" required />
+                    <x-form.select name="donation_campaign_id" label="Select Donation Campaign *" placeholder="Choose a Campaign" :options="$campaigns" required />
                 </div>
                 <x-form.input name="name" label="Donor Name *" autocomplete="name" :value="$donor['name']" required />
                 <x-form.input name="email" label="Email Address (Optional)" type="email" autocomplete="email" :value="$donor['email']" />
@@ -86,54 +78,7 @@
         </form>
 
         <aside aria-label="Payment information and support" class="flex flex-col gap-6 lg:sticky lg:top-6">
-            <section aria-labelledby="payment-info-title" class="flex flex-col gap-4 rounded-xl border border-line bg-white p-6">
-                <h2 id="payment-info-title" class="text-lg font-bold">{{ $payment['title'] }}</h2>
-                @if (filled($payment['intro'] ?? null))
-                    <p class="text-[15px] leading-normal text-body">{{ $payment['intro'] }}</p>
-                @endif
-                @if (filled($payment['bank_name'] ?? null))
-                    <div class="flex items-center gap-3 rounded-sm bg-paper-dim p-4">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-forest"><path d="M3 10h18L12 4zM5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"></path></svg>
-                        <div class="flex flex-col">
-                            <span class="font-bold">{{ $payment['bank_name'] }}</span>
-                            @if (filled($payment['branch'] ?? null))
-                                <span class="text-sm text-muted">{{ $payment['branch'] }}</span>
-                            @endif
-                        </div>
-                    </div>
-                @endif
-                <dl class="flex flex-col divide-y divide-line text-[15px]">
-                    @foreach ($bankRows as $label => $value)
-                        <div class="flex flex-col gap-0.5 py-2.5">
-                            <dt class="text-sm text-muted">{{ $label }}</dt>
-                            <dd @class(['font-semibold break-words', 'font-mono' => in_array($label, ['Account Number', 'Routing Number'], true)])>{{ $value }}</dd>
-                        </div>
-                    @endforeach
-                </dl>
-            </section>
-
-            <section aria-labelledby="support-title" class="flex flex-col gap-4 rounded-xl border border-line bg-white p-6">
-                <h2 id="support-title" class="text-lg font-bold">{{ $support['title'] }}</h2>
-                @if (filled($support['intro'] ?? null))
-                    <p class="text-[15px] leading-normal text-body">{{ $support['intro'] }}</p>
-                @endif
-                <ul class="flex flex-col gap-3">
-                    @foreach ($support['contacts'] ?? [] as $contact)
-                        <li class="flex flex-col gap-0.5 rounded-sm bg-paper-dim px-4 py-3">
-                            <span class="font-bold">{{ $contact['name'] }}</span>
-                            @if (filled($contact['role'] ?? null))
-                                <span class="text-sm text-muted">{{ $contact['role'] }}</span>
-                            @endif
-                            @if (filled($contact['phone'] ?? null))
-                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $contact['phone']) }}" class="text-[15px] font-semibold">{{ $contact['phone'] }}</a>
-                            @endif
-                            @if (filled($contact['email'] ?? null))
-                                <a href="mailto:{{ $contact['email'] }}" class="text-[15px] font-semibold break-all">{{ $contact['email'] }}</a>
-                            @endif
-                        </li>
-                    @endforeach
-                </ul>
-            </section>
+            <x-funds.payment-info :$payment :$support />
 
             <section aria-labelledby="transparency-title" class="flex flex-col gap-4 rounded-xl bg-forest p-6 text-paper">
                 <h2 id="transparency-title" class="text-lg font-bold">{{ $transparency['title'] }}</h2>

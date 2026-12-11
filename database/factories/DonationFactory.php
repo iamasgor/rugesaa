@@ -3,10 +3,10 @@
 namespace Database\Factories;
 
 use App\Enums\Degree;
-use App\Enums\DonationFund;
 use App\Enums\DonationPaymentMethod;
 use App\Enums\DonationStatus;
 use App\Models\Donation;
+use App\Models\DonationCampaign;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,7 +20,7 @@ class DonationFactory extends Factory
     public function definition(): array
     {
         return [
-            'fund' => fake()->randomElement(DonationFund::cases()),
+            'donation_campaign_id' => DonationCampaign::factory(),
             'amount' => fake()->randomElement([1000, 5000, 10000, 25000]),
             'name' => fake()->name(),
             'email' => fake()->safeEmail(),

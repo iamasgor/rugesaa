@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Donations\Tables;
 
-use App\Enums\DonationFund;
 use App\Enums\DonationPaymentMethod;
 use App\Filament\Resources\Donations\Actions\DonationReviewActions;
 use App\Models\Donation;
@@ -26,7 +25,7 @@ class DonationsTable
                     ->label('Donor')
                     ->description(fn (Donation $record): string => $record->phone)
                     ->searchable(['name', 'email', 'phone']),
-                TextColumn::make('fund')
+                TextColumn::make('campaign.name')
                     ->label('Campaign')
                     ->badge()
                     ->color('gray'),
@@ -48,9 +47,9 @@ class DonationsTable
                     ->sortable(),
             ])
             ->filters([
-                SelectFilter::make('fund')
+                SelectFilter::make('campaign')
                     ->label('Campaign')
-                    ->options(DonationFund::class),
+                    ->relationship('campaign', 'name'),
                 SelectFilter::make('payment_method')
                     ->label('Method')
                     ->options(DonationPaymentMethod::class),

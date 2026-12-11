@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\SmsSender;
+use App\Models\Advertisement;
 use App\Models\Donation;
 use App\Models\EventRegistration;
 use App\Models\Membership;
@@ -73,6 +74,7 @@ class AppServiceProvider extends ServiceProvider
             'membership' => Membership::class,
             'event_registration' => EventRegistration::class,
             'donation' => Donation::class,
+            'advertisement' => Advertisement::class,
         ]);
 
         DB::prohibitDestructiveCommands(

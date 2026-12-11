@@ -10,8 +10,15 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
-test('the gallery is linked from the site menu', function () {
-    $this->get(route('home'))->assertSee(route('gallery.index'));
+test('the gallery is linked from the site menu as Memories', function () {
+    $this->get(route('home'))->assertSee(route('gallery.index'))->assertSee('Memories');
+});
+
+test('old gallery links redirect to memories', function () {
+    $album = GalleryAlbum::factory()->create();
+
+    $this->get('/gallery')->assertRedirect('/memories')->assertStatus(301);
+    $this->get('/gallery/'.$album->getRouteKey())->assertRedirect('/memories/'.$album->getRouteKey());
 });
 
 test('the gallery lists published albums with photos, newest program first', function () {

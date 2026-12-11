@@ -1,12 +1,12 @@
 <?php
 
-use App\Enums\DonationFund;
 use App\Enums\DonationPaymentMethod;
 use App\Enums\DonationStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\SitePage;
 use App\Filament\Resources\Donations\Pages\ListDonations;
 use App\Models\Donation;
+use App\Models\DonationCampaign;
 use App\Models\MemberProfile;
 use App\Models\PageContent;
 use App\Models\Payment;
@@ -37,7 +37,7 @@ function fakeDonationGatewaySession(): void
 function donationData(array $overrides = []): array
 {
     return array_merge([
-        'fund' => DonationFund::FieldResearch->value,
+        'donation_campaign_id' => DonationCampaign::query()->open()->value('id'),
         'name' => 'Rahima Akter',
         'email' => 'rahima@example.com',
         'phone' => '01711111111',
@@ -62,7 +62,7 @@ test('the donation page shows the form fields like the association form and the 
         ->assertSeeInOrder(['Bank &amp; Payment Information', 'Bank Name', 'Bank Account Number', 'Bank Branch Name', 'Payment Date', 'Upload Payment Slip', 'Transaction ID *', 'Additional Notes (Optional)', 'Submit Donation'], false)
         ->assertSeeInOrder(['Online Payment', 'Bank Transfer', 'BEFTN', 'RTGS', 'NPSB', 'Bank Deposit', 'Other'])
         ->assertSeeInOrder(['Personal Donation Payment Information', 'Sonali Bank PLC', '200810179', 'Help &amp; Support', 'Donation Transparency', 'Secure Admin Verification'], false)
-        ->assertSee(DonationFund::Scholarship->getLabel());
+        ->assertSee('Student scholarship fund');
 });
 
 test('the header links to the donation page and splits membership into new and existing members', function () {
@@ -134,7 +134,8 @@ test('a donation needs the required fields', function (array $input, string $err
 
     expect(Donation::query()->count())->toBe(0);
 })->with([
-    'unknown campaign' => [['fund' => 'yachts'], 'fund'],
+    'missing campaign' => [['donation_campaign_id' => ''], 'donation_campaign_id'],
+    'unknown campaign' => [['donation_campaign_id' => '9999'], 'donation_campaign_id'],
     'missing name' => [['name' => ''], 'name'],
     'missing phone' => [['phone' => ''], 'phone'],
     'unknown degree' => [['degree' => 'diploma'], 'degree'],
@@ -217,4 +218,12 @@ test('admins edit the payment information shown beside the form', function () {
 
     $this->get(route('donate'))
         ->assertSeeInOrder(['Account Name', 'RUGESAA Fund', 'Account Number', '3302101000123']);
+});
+
+test('the site menu links Funds to donations and the Register button to registration', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Funds')
+        ->assertSee(route('donate'))
+        ->assertSee(route('register'));
 });

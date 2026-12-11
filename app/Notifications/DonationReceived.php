@@ -36,7 +36,7 @@ class DonationReceived extends Notification implements ShouldQueue
             ->line('Your donation has been verified and added to the fund. This email is your receipt.')
             ->line('Reference: '.$donation->reference())
             ->line('Amount: BDT '.number_format($donation->amount))
-            ->line('Fund: '.$donation->fund->getLabel())
+            ->line('Fund: '.($donation->campaign->name ?? 'General fund'))
             ->line('Payment: '.$donation->payment_method->getLabel())
             ->line('Date: '.($donation->payment_date ?? $donation->paid_at)?->format('j M Y'))
             ->line('Transaction: '.($transaction ?? '—'))

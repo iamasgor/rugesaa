@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AboutController;
+use App\Http\Controllers\AdvertisementController;
 use App\Http\Controllers\AlumniProfileController;
 use App\Http\Controllers\BatchRepresentativeController;
 use App\Http\Controllers\ContactController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\DonationController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\EventSignupController;
+use App\Http\Controllers\FundsOverviewController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MembershipCheckoutController;
@@ -33,8 +35,10 @@ Route::get('/events/{event}/register', [EventSignupController::class, 'show'])->
 Route::get('/events/{event}/register/login', [EventSignupController::class, 'login'])->middleware('auth')->name('events.signup.login');
 Route::post('/events/{event}/register', [EventSignupController::class, 'store'])->middleware(['guest', 'throttle:6,1'])->name('events.signup.store');
 Route::get('/events/{event}/calendar.ics', [EventController::class, 'calendar'])->name('events.calendar');
-Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
-Route::get('/gallery/{album}', [GalleryController::class, 'show'])->name('gallery.show');
+Route::get('/memories', [GalleryController::class, 'index'])->name('gallery.index');
+Route::get('/memories/{album}', [GalleryController::class, 'show'])->name('gallery.show');
+Route::permanentRedirect('/gallery', '/memories');
+Route::permanentRedirect('/gallery/{album}', '/memories/{album}');
 Route::get('/news', [NewsController::class, 'index'])->name('news.index');
 Route::get('/news/{post}', [NewsController::class, 'show'])->name('news.show');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
@@ -48,6 +52,9 @@ Route::middleware('signed')->group(function () {
 });
 Route::get('/donate', [DonationController::class, 'show'])->name('donate');
 Route::post('/donate', [DonationController::class, 'store'])->middleware('throttle:donations')->name('donate.store');
+Route::get('/funds/advertisement', [AdvertisementController::class, 'show'])->name('advertise');
+Route::post('/funds/advertisement', [AdvertisementController::class, 'store'])->middleware('throttle:donations')->name('advertise.store');
+Route::get('/funds/overview', FundsOverviewController::class)->name('funds.overview');
 
 Route::middleware('auth')->group(function () {
     Route::get('/memberships/{membership}/checkout', [MembershipCheckoutController::class, 'show'])->name('memberships.checkout');

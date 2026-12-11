@@ -23,7 +23,7 @@ class MembershipPlanResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Catalog';
 
-    protected static ?string $navigationLabel = 'Plans & pricing';
+    protected static ?string $navigationLabel = 'Membership Plan';
 
     protected static ?int $navigationSort = 2;
 

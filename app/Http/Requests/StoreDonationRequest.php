@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Actions\RegisterMember;
 use App\Enums\Degree;
-use App\Enums\DonationFund;
 use App\Enums\DonationPaymentMethod;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -47,7 +46,7 @@ class StoreDonationRequest extends FormRequest
         $online = DonationPaymentMethod::Online->value;
 
         return [
-            'fund' => ['required', Rule::enum(DonationFund::class)],
+            'donation_campaign_id' => ['required', 'integer', Rule::exists('donation_campaigns', 'id')->where('is_active', true)],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9\s\-]{8,20}$/'],
@@ -71,7 +70,8 @@ class StoreDonationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'fund.required' => 'Please choose a donation campaign.',
+            'donation_campaign_id.required' => 'Please choose a donation campaign.',
+            'donation_campaign_id.exists' => 'Please choose one of the open campaigns.',
             'phone.regex' => 'Enter a valid phone number, for example 01712345678.',
             'transaction_id.required_unless' => 'Enter the transaction ID of your bank payment.',
             'payment_slip.mimes' => 'Upload the slip as JPG, JPEG, PNG, WEBP or PDF.',

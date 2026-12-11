@@ -18,7 +18,7 @@ class DonationInfolist
                 TextEntry::make('reference')->state(fn (Donation $record): string => $record->reference())->copyable(),
                 TextEntry::make('status')->badge(),
                 TextEntry::make('amount')->formatStateUsing(fn (int $state): string => 'BDT '.number_format($state))->weight('bold'),
-                TextEntry::make('fund')->label('Campaign'),
+                TextEntry::make('campaign.name')->label('Campaign')->placeholder('—'),
                 TextEntry::make('name')->label('Donor'),
                 TextEntry::make('phone'),
                 TextEntry::make('email')->placeholder('—'),

@@ -1,7 +1,7 @@
-<x-layouts.site title="Gallery" active="gallery">
+<x-layouts.site title="Memories" active="gallery">
     <x-site.page-hero
-        title="Gallery"
-        breadcrumb="Gallery"
+        title="Memories"
+        breadcrumb="Memories"
         intro="Photos from our reunions, field days, seminars and other programs." />
 
     <section aria-label="Albums" class="mx-auto max-w-7xl px-4 pt-16 pb-28 sm:px-8">

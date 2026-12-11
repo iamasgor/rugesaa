@@ -25,7 +25,7 @@
             'empty' => 'No reunions yet.',
             'footer' => ['label' => 'All reunions & events', 'href' => route('events.index')],
         ],
-        ['id' => 'gallery', 'label' => 'Gallery', 'href' => route('gallery.index')],
+        ['id' => 'gallery', 'label' => 'Memories', 'href' => route('gallery.index')],
         [
             'id' => 'membership',
             'label' => 'Membership',
@@ -36,6 +36,15 @@
         ],
         ['id' => 'representatives', 'label' => 'Representatives', 'href' => route('representatives')],
         ['id' => 'news', 'label' => 'News', 'href' => route('news.index')],
+        [
+            'id' => 'donate',
+            'label' => 'Funds',
+            'children' => [
+                ['label' => 'Personal Donation', 'href' => route('donate')],
+                ['label' => 'Advertisement', 'href' => route('advertise')],
+                ['label' => 'Overview', 'href' => route('funds.overview')],
+            ],
+        ],
     ];
 @endphp
 
@@ -110,7 +119,7 @@
                        'font-medium text-body hover:text-forest' => $active !== $item['id'],
                    ])>{{ $item['label'] }}</a>
             @endforeach
-            <a href="{{ route('donate') }}" @if ($active === 'donate') aria-current="page" @endif class="ml-2.5 flex min-h-11 items-center rounded-xs bg-amber px-5 text-[15px] font-bold text-ink no-underline hover:bg-[#d0952c] hover:text-ink">Donation</a>
+            <a href="{{ route('register') }}" @if ($active === 'register') aria-current="page" @endif class="ml-2.5 flex min-h-11 items-center rounded-xs bg-amber px-5 text-[15px] font-bold text-ink no-underline hover:bg-[#d0952c] hover:text-ink">Register</a>
         </nav>
     </div>
 </header>

@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Actions\RegisterMember;
-use App\Enums\DonationFund;
 use App\Enums\DonationPaymentMethod;
 use App\Enums\DonationStatus;
 use App\Enums\SitePage;
 use App\Exceptions\PaymentGatewayException;
 use App\Http\Requests\StoreDonationRequest;
 use App\Models\Donation;
+use App\Models\DonationCampaign;
 use App\Services\PayStationGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +27,7 @@ class DonationController extends Controller
 
         return view('pages.donate', [
             'content' => SitePage::Donate->content(),
-            'funds' => DonationFund::cases(),
+            'campaigns' => DonationCampaign::query()->open()->pluck('name', 'id')->all(),
             'degrees' => StoreDonationRequest::degreeOptions(),
             'passingYears' => RegisterMember::passingYears(),
             'paymentMethods' => DonationPaymentMethod::cases(),

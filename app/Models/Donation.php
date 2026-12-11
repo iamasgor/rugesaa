@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Contracts\Payable;
 use App\Enums\Degree;
-use App\Enums\DonationFund;
 use App\Enums\DonationPaymentMethod;
 use App\Enums\DonationStatus;
 use App\Notifications\DonationReceived;
@@ -25,7 +24,7 @@ use Illuminate\Support\Facades\Storage;
  *
  * @property int $id
  * @property int|null $user_id
- * @property DonationFund $fund
+ * @property int|null $donation_campaign_id
  * @property int $amount
  * @property string $name
  * @property string|null $email
@@ -49,7 +48,7 @@ use Illuminate\Support\Facades\Storage;
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'fund', 'amount', 'name', 'email', 'phone', 'degree', 'passing_year', 'payment_method',
+    'donation_campaign_id', 'amount', 'name', 'email', 'phone', 'degree', 'passing_year', 'payment_method',
     'bank_name', 'bank_account_number', 'bank_branch_name', 'payment_date', 'payment_slip_path', 'transaction_id', 'notes', 'status',
 ])]
 class Donation extends Model implements Payable
@@ -63,7 +62,6 @@ class Donation extends Model implements Payable
     protected function casts(): array
     {
         return [
-            'fund' => DonationFund::class,
             'amount' => 'integer',
             'degree' => Degree::class,
             'passing_year' => 'integer',
@@ -81,6 +79,14 @@ class Donation extends Model implements Payable
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<DonationCampaign, $this>
+     */
+    public function campaign(): BelongsTo
+    {
+        return $this->belongsTo(DonationCampaign::class, 'donation_campaign_id');
     }
 
     /**
@@ -168,7 +174,7 @@ class Donation extends Model implements Payable
 
     public function paymentDescription(): string
     {
-        return 'RUGESAA donation: '.$this->fund->getLabel();
+        return 'RUGESAA donation: '.($this->campaign->name ?? 'General fund');
     }
 
     public function paymentCategory(): string

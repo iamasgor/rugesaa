@@ -2,7 +2,7 @@
     <section aria-labelledby="album-title" class="mx-auto flex max-w-7xl flex-col gap-5 px-4 pt-14 sm:px-8">
         <nav aria-label="Breadcrumb" class="flex flex-wrap gap-2 font-mono text-[13px] tracking-wider text-muted">
             <a href="{{ route('home') }}">Home</a><span aria-hidden="true">/</span>
-            <a href="{{ route('gallery.index') }}">Gallery</a><span aria-hidden="true">/</span>
+            <a href="{{ route('gallery.index') }}">Memories</a><span aria-hidden="true">/</span>
             <span>{{ $album->title }}</span>
         </nav>
         @unless ($album->isPublished())
