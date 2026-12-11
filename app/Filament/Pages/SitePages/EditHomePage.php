@@ -50,6 +50,26 @@ class EditHomePage extends EditSitePage
                     self::image('hero.image', 'Background photo', 'Leave empty to use the default campus photo.'),
                 ]),
 
+            Section::make('Carousel slider')
+                ->description('The rotating photo slides beside the hero title, shown on large screens. Drag to reorder; remove every slide to hide the slider.')
+                ->schema([
+                    Repeater::make('carousel.slides')
+                        ->label('Slides')
+                        ->schema([
+                            self::image('image', 'Photo', 'A landscape photo works best. Leave empty to use one of the default campus photos.'),
+                            TextInput::make('eyebrow')->label('Small label')->maxLength(40),
+                            TextInput::make('title')->required()->maxLength(80),
+                            Textarea::make('body')->label('Text')->rows(2)->maxLength(160)->columnSpanFull(),
+                        ])
+                        ->columns(2)
+                        ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
+                        ->collapsible()
+                        ->reorderableWithButtons()
+                        ->maxItems(8)
+                        ->addActionLabel('Add slide')
+                        ->defaultItems(0),
+                ]),
+
             Section::make('Get involved')
                 ->description('The three cards. Their icons and links stay fixed: directory, events, registration.')
                 ->columns(2)

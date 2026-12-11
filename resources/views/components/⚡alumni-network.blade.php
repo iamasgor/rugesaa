@@ -189,9 +189,8 @@ new class extends Component {
                     <tr>
                         <th scope="col" class="px-6 py-4">Alumni Member</th>
                         <th scope="col" class="px-4 py-4">Passing Year</th>
-                        <th scope="col" class="px-4 py-4">Membership ID</th>
                         <th scope="col" class="px-4 py-4">Professional Details</th>
-                        <th scope="col" class="px-4 py-4">Location</th>
+                        <th scope="col" class="min-w-[300px] px-4 py-4">Address</th>
                         <th scope="col" class="px-4 py-4">Membership</th>
                         <th scope="col" class="px-6 py-4 text-right">Action</th>
                     </tr>
@@ -226,12 +225,6 @@ new class extends Component {
                                 </span>
                             </td>
                             <td class="px-4 py-5">
-                                <span class="inline-flex items-center gap-1.5 rounded-md border border-line bg-[#F7F8F4] px-3 py-1.5 font-mono text-[14px] font-bold whitespace-nowrap">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="12" r="2"></circle><path d="M14 10h4M14 14h3"></path></svg>
-                                    {{ $user->memberNumber() }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-5">
                                 <div class="flex flex-col gap-1">
                                     <span class="text-[16px] font-bold">{{ $profile->position ?: 'Not Specified' }}</span>
                                     <span class="flex items-start gap-1.5 text-sm text-muted">
@@ -240,7 +233,7 @@ new class extends Component {
                                     </span>
                                 </div>
                             </td>
-                            <td class="max-w-[260px] px-4 py-5">
+                            <td class="min-w-[300px] max-w-[420px] px-4 py-5">
                                 @if (filled($location))
                                     <span class="flex items-start gap-1.5 text-[15px] leading-relaxed text-body">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="#C0392B" aria-hidden="true" class="mt-1 shrink-0"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5"></path></svg>

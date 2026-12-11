@@ -23,7 +23,8 @@ test('the home page shows the alumni directory instead of member benefits', func
         ->assertOk()
         ->assertSee('Alumni Directory &amp; Network', false)
         ->assertDontSee('Your network works for you')
-        ->assertSeeInOrder(['Latifur Rahman', '1990', 'LM1990001', 'Professor', 'Rajshahi University', 'Lifetime', 'View Profile']);
+        ->assertSeeInOrder(['Passing Year', 'Professional Details', 'Address', 'Membership', 'Latifur Rahman', '1990', 'Professor', 'Rajshahi University', 'Lifetime', 'View Profile'])
+        ->assertDontSee('LM1990001');
 });
 
 test('guests do not see email or address, members do', function () {
@@ -97,9 +98,11 @@ test('view profile opens the member in a modal and closes again', function () {
 
     Livewire::test('alumni-network')
         ->assertDontSee('role="dialog"', false)
+        ->assertDontSee('LM1990001')
         ->assertSee('wire:click.prevent="showProfile('.$listed->id.')"', false)
         ->call('showProfile', $listed->id)
         ->assertSee('role="dialog"', false)
+        ->assertSeeInOrder(['Membership ID', 'LM1990001'])
         ->assertSee('id="alumni-modal-name"', false)
         ->assertSee('Contact details are visible to members.')
         ->assertDontSee('Geography Department')

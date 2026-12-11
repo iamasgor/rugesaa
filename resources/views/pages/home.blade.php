@@ -1,10 +1,13 @@
 @php
     $sectionTitle = 'text-[clamp(34px,4vw,52px)] leading-[1.02] font-extrabold tracking-tight';
-    $heroSlides = [
-        ['image' => 'images/department.jpg', 'eyebrow' => 'Explore & discover', 'title' => 'Knowledge Without Boundaries', 'body' => 'Sharing ideas and opportunities across generations.'],
-        ['image' => 'images/reunion.jpg', 'eyebrow' => 'Come home', 'title' => 'Reunions That Bring Us Back', 'body' => 'Every batch, one campus, the same old friendships.'],
-        ['image' => 'images/hero.jpg', 'eyebrow' => 'Give back', 'title' => 'Mentor the Next Cohort', 'body' => 'Guide today\'s students into research, planning and policy.'],
-    ];
+    $defaultSlideImages = ['images/department.jpg', 'images/reunion.jpg', 'images/hero.jpg'];
+    $heroSlides = collect($content['carousel']['slides'] ?? [])
+        ->values()
+        ->map(fn (array $slide, int $index): array => [
+            ...$slide,
+            'image' => App\Enums\SitePage::imageUrl($slide['image'] ?? null, $defaultSlideImages[$index % count($defaultSlideImages)]),
+        ])
+        ->all();
     ['hero' => $hero, 'engage' => $engage, 'events' => $eventsCopy, 'news' => $newsCopy, 'join' => $join, 'contact' => $contactCopy] = $content;
 @endphp
 
@@ -28,7 +31,9 @@
                     <a href="{{ route('directory') }}" class="flex min-h-13 items-center rounded-xs border-[1.5px] border-mist px-6.5 text-[17px] font-semibold text-paper no-underline hover:text-amber">Find a classmate</a>
                 </div>
             </div>
-            <x-site.hero-carousel :slides="$heroSlides" class="hidden w-full lg:block" />
+            @if (count($heroSlides) > 0)
+                <x-site.hero-carousel :slides="$heroSlides" class="hidden w-full lg:block" />
+            @endif
         </div>
     </section>
 

@@ -108,6 +108,13 @@ enum SitePage: string
                     'intro' => 'The alumni network of the Department of Geography & Environmental Studies, University of Rajshahi. Find your batchmates, mentor the next cohort and come home for reunions.',
                     'image' => null,
                 ],
+                'carousel' => [
+                    'slides' => [
+                        ['image' => null, 'eyebrow' => 'Explore & discover', 'title' => 'Knowledge Without Boundaries', 'body' => 'Sharing ideas and opportunities across generations.'],
+                        ['image' => null, 'eyebrow' => 'Come home', 'title' => 'Reunions That Bring Us Back', 'body' => 'Every batch, one campus, the same old friendships.'],
+                        ['image' => null, 'eyebrow' => 'Give back', 'title' => 'Mentor the Next Cohort', 'body' => "Guide today's students into research, planning and policy."],
+                    ],
+                ],
                 'engage' => [
                     'eyebrow' => 'Get involved',
                     'title' => 'Three ways to stay connected',

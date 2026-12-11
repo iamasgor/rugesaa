@@ -1,5 +1,7 @@
 @props(['slides'])
 
+{{-- $slides: list of ['image' => URL, 'eyebrow' => ?string, 'title' => string, 'body' => ?string]; edited in the admin's Home page editor. --}}
+
 <div {{ $attributes->class(['relative']) }} data-hero-carousel aria-roledescription="carousel" aria-label="Highlights">
     <div class="relative aspect-[1.08] overflow-hidden rounded-2xl border-[5px] border-white/12 bg-forest-deep shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]">
         @foreach ($slides as $slide)
@@ -11,15 +13,19 @@
                 class="group absolute inset-0 z-0 opacity-0 transition-opacity duration-[1200ms] ease-in-out data-active:z-20 data-active:opacity-100 data-leaving:z-10 data-leaving:opacity-100 motion-reduce:duration-300"
                 @if ($loop->first) data-active @else aria-hidden="true" @endif
             >
-                <img src="{{ asset($slide['image']) }}" alt="" data-hero-image class="absolute inset-0 size-full scale-100 object-cover transition-transform duration-[7000ms] ease-out will-change-transform data-zoom:scale-110">
+                <img src="{{ $slide['image'] }}" alt="" data-hero-image class="absolute inset-0 size-full scale-100 object-cover transition-transform duration-[7000ms] ease-out will-change-transform data-zoom:scale-110">
                 <div aria-hidden="true" class="absolute inset-0 bg-[linear-gradient(180deg,rgba(16,41,31,0)_35%,rgba(16,41,31,0.55)_62%,rgba(16,41,31,0.92)_100%)]"></div>
                 <div class="absolute inset-x-0 bottom-0 flex translate-y-4 flex-col items-start gap-3.5 px-8 pb-16 opacity-0 transition duration-700 ease-out group-data-active:translate-y-0 group-data-active:opacity-100 group-data-active:delay-300 motion-reduce:translate-y-0">
+                    @if (filled($slide['eyebrow'] ?? null))
                     <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/15 px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.14em] text-amber uppercase backdrop-blur-sm">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#10291F"></path></svg>
                         {{ $slide['eyebrow'] }}
                     </span>
+                    @endif
                     <p class="text-[clamp(26px,2.6vw,34px)] leading-[1.1] font-extrabold tracking-tight text-white text-balance">{{ $slide['title'] }}</p>
-                    <p class="text-base leading-normal text-mist">{{ $slide['body'] }}</p>
+                    @if (filled($slide['body'] ?? null))
+                        <p class="text-base leading-normal text-mist">{{ $slide['body'] }}</p>
+                    @endif
                 </div>
             </div>
         @endforeach
