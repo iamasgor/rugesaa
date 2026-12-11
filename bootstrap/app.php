@@ -18,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->preventRequestForgery(except: [
-            'payments/sslcommerz/*',
+            'payments/paystation/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

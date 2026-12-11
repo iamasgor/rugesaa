@@ -87,10 +87,10 @@ test('a paid renewal activates without verification and starts when the current 
     Payment::factory()->forPayable($renewal)->create(['tran_id' => 'RUGRENEW1']);
 
     Http::fake([
-        'sandbox.sslcommerz.com/validator/*' => Http::response(['status' => 'VALID', 'tran_id' => 'RUGRENEW1', 'currency_type' => 'BDT', 'currency_amount' => '5000.00']),
+        'sandbox.paystation.com.bd/transaction-status' => Http::response(['status_code' => '200', 'data' => ['invoice_number' => 'RUGRENEW1', 'trx_status' => 'Success', 'trx_id' => 'TRX1', 'payment_amount' => '5000', 'payment_method' => 'bKash']]),
     ]);
 
-    $this->post(route('payments.sslcommerz.success'), ['tran_id' => 'RUGRENEW1', 'val_id' => 'V1'])
+    $this->get(route('payments.paystation.callback', ['status' => 'Successful', 'invoice_number' => 'RUGRENEW1', 'trx_id' => 'TRX1']))
         ->assertRedirect(route('portal'))
         ->assertSessionHas('status', 'Payment received. Your membership has been renewed.');
 

@@ -17,6 +17,14 @@ test('the home page shows current paid plan prices', function () {
         ->assertDontSee('Student associate');
 });
 
+test('the home page hero shows the highlights carousel', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('data-hero-carousel', false)
+        ->assertSeeInOrder(['Knowledge Without Boundaries', 'Reunions That Bring Us Back', 'Mentor the Next Cohort'])
+        ->assertSee('aria-label="Next slide"', false);
+});
+
 test('the about page lists the committee and governance documents', function () {
     CommitteeMember::factory()->featured()->create(['name' => 'Ayesha Siddiqua', 'position' => 'President']);
     CommitteeMember::factory()->create(['name' => 'Kamal Hossain', 'position' => 'Events Secretary']);

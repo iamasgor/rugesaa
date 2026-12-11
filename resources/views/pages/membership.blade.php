@@ -59,13 +59,13 @@
     <section id="how" aria-labelledby="how-title" class="mx-auto flex max-w-7xl scroll-mt-6 flex-col gap-8 px-4 pt-24 sm:px-8">
         <div class="flex flex-col gap-3">
             <x-site.eyebrow>How to join</x-site.eyebrow>
-            <h2 id="how-title" class="text-[clamp(30px,3.4vw,44px)] leading-[1.05] font-extrabold tracking-tight">Three steps, about ten minutes</h2>
+            <h2 id="how-title" class="text-[clamp(30px,3.4vw,44px)] leading-[1.05] font-extrabold tracking-tight">Three steps, about five minutes</h2>
         </div>
         <ol class="grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-3">
             @foreach ([
-                ['Register', 'Fill in your batch, student ID and current work. It takes about five minutes.'],
-                ['Pay online', 'bKash, Nagad, Rocket or card through SSLCommerz. Students join free.'],
-                ['Get verified', 'The committee checks your batch against department records and emails you when your membership is active.'],
+                ['Register', 'Choose your membership category and fill in your degree, passing year and contact details.'],
+                ['Pay online', 'bKash, Nagad, Rocket, Upay or card through PayStation.'],
+                ['Get verified', 'The committee checks your details against department records and sends your member ID and password by SMS and email.'],
             ] as [$step, $detail])
                 <li class="flex flex-col gap-2.5 bg-card p-6">
                     <span class="font-mono text-xs text-amber-deep">{{ sprintf('%02d', $loop->iteration) }}</span>
@@ -86,14 +86,14 @@
                     @auth
                         <a href="{{ route('portal') }}" class="flex min-h-12 items-center rounded-xs bg-forest px-5.5 text-base font-bold text-paper no-underline hover:bg-ink hover:text-paper">Open the portal</a>
                     @else
-                        <a href="{{ route('register') }}" class="flex min-h-12 items-center rounded-xs border-[1.5px] border-forest px-5.5 text-base font-semibold text-forest no-underline">Create an account</a>
+                        <a href="{{ route('register') }}" class="flex min-h-12 items-center rounded-xs border-[1.5px] border-forest px-5.5 text-base font-semibold text-forest no-underline">Register now</a>
                     @endauth
                 </div>
             </div>
             @guest
                 <form method="POST" action="{{ route('login') }}" aria-label="Portal login" class="flex flex-col gap-3.5 rounded-sm border border-line bg-card p-7">
                     @csrf
-                    <x-form.input name="email" label="Email" type="email" autocomplete="username" required />
+                    <x-form.input name="login" label="Member ID or email" placeholder="e.g. LM2012001" autocomplete="username" required />
                     <x-form.input name="password" label="Password" type="password" autocomplete="current-password" required />
                     <x-form.button class="min-h-12! text-base!">Log in</x-form.button>
                     <a href="{{ route('password.request') }}" class="text-sm">Forgot password?</a>
@@ -106,10 +106,10 @@
         <h2 id="faq-title" class="text-[clamp(30px,3.4vw,44px)] leading-[1.05] font-extrabold tracking-tight">Questions</h2>
         <div class="flex flex-col border-t border-line">
             @foreach ([
-                ['Who can become a member?', 'Anyone who studied in the Department of Geography & Environmental Studies at the University of Rajshahi at any level. Current students join free as associates.'],
-                ['How is my membership verified?', 'The committee checks your batch and student ID against department records. You get an email as soon as your membership is active.'],
-                ['How do I pay?', 'Online through SSLCommerz with bKash, Nagad, Rocket or a Visa/Mastercard card. You can also pay later from the members portal.'],
-                ['Who can see my details?', 'Only verified members see the directory, and only your name, batch, work and city. Your email, mobile number and student ID are never shown. You can hide your profile at any time.'],
+                ['Who can become a member?', 'Anyone who studied in the Department of Geography & Environmental Studies at the University of Rajshahi at any level. Young graduates can join as Youth Members.'],
+                ['How is my membership verified?', 'The committee checks your degree and passing year against department records. Once you are verified, we send your member ID and password by SMS and email.'],
+                ['How do I pay?', 'Online through PayStation with bKash, Nagad, Rocket or a Visa/Mastercard card. You can also pay later from the members portal.'],
+                ['Who can see my details?', 'The alumni list on the home page shows your name, photo, passing year, member ID, work and city. Only logged-in members see your email and address. Your mobile number is never shown. You can hide your profile from the portal at any time.'],
             ] as [$question, $answer])
                 <details class="group border-b border-line py-5">
                     <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">

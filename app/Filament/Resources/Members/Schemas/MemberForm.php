@@ -9,6 +9,7 @@ use App\Models\MembershipPlan;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -23,7 +24,7 @@ class MemberForm
             ->columns(2)
             ->components([
                 Section::make('Account')
-                    ->description('The member signs in to the portal with this email and password.')
+                    ->description('The member logs in with their member ID (issued when the membership is activated). Leave the password empty to send one by SMS and email.')
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
@@ -31,15 +32,19 @@ class MemberForm
                             ->label('Full name')
                             ->required()
                             ->maxLength(255),
+                        TextInput::make('member_no')
+                            ->label('Member ID')
+                            ->disabled()
+                            ->dehydrated(false)
+                            ->placeholder('Issued when the membership is activated')
+                            ->visibleOn('edit'),
                         TextInput::make('email')
                             ->email()
-                            ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
                         TextInput::make('password')
                             ->password()
                             ->revealable()
-                            ->required()
                             ->rule(Password::default())
                             ->confirmed()
                             ->visibleOn('create'),
@@ -47,7 +52,7 @@ class MemberForm
                             ->label('Confirm password')
                             ->password()
                             ->revealable()
-                            ->required()
+                            ->requiredWith('password')
                             ->dehydrated(false)
                             ->visibleOn('create'),
                     ]),
@@ -74,7 +79,8 @@ class MemberForm
                             ->options(Degree::class)
                             ->required(),
                         TextInput::make('batch')
-                            ->placeholder('e.g. 1998-99')
+                            ->label('Passing year / batch')
+                            ->placeholder('e.g. 2002')
                             ->required()
                             ->maxLength(20),
                         TextInput::make('student_id')
@@ -85,14 +91,18 @@ class MemberForm
                         Select::make('specialization')
                             ->options(Specialization::class),
                         Select::make('sector')
-                            ->options(Sector::class)
-                            ->required(),
+                            ->options(Sector::class),
                         TextInput::make('position')
                             ->maxLength(255),
                         TextInput::make('organization')
                             ->maxLength(255),
                         TextInput::make('location')
                             ->maxLength(255),
+                        Textarea::make('address')
+                            ->label('Current / Permanent Address')
+                            ->maxLength(500)
+                            ->rows(2)
+                            ->columnSpanFull(),
                         Toggle::make('show_in_directory')
                             ->label('Show in member directory')
                             ->default(true),

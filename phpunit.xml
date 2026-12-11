@@ -32,5 +32,8 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="PAYSTATION_SANDBOX" value="true"/>
+        <env name="PAYSTATION_MERCHANT_ID" value="test-merchant"/>
+        <env name="PAYSTATION_PASSWORD" value="test-password"/>
     </php>
 </phpunit>

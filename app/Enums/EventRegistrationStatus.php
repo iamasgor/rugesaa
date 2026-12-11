@@ -8,6 +8,7 @@ use Filament\Support\Contracts\HasLabel;
 enum EventRegistrationStatus: string implements HasColor, HasLabel
 {
     case PendingPayment = 'pending_payment';
+    case AwaitingVerification = 'awaiting_verification';
     case Confirmed = 'confirmed';
     case Cancelled = 'cancelled';
 
@@ -15,6 +16,7 @@ enum EventRegistrationStatus: string implements HasColor, HasLabel
     {
         return match ($this) {
             self::PendingPayment => 'Awaiting payment',
+            self::AwaitingVerification => 'Awaiting membership verification',
             self::Confirmed => 'Confirmed',
             self::Cancelled => 'Cancelled',
         };
@@ -24,6 +26,7 @@ enum EventRegistrationStatus: string implements HasColor, HasLabel
     {
         return match ($this) {
             self::PendingPayment => 'warning',
+            self::AwaitingVerification => 'info',
             self::Confirmed => 'success',
             self::Cancelled => 'gray',
         };
@@ -36,6 +39,6 @@ enum EventRegistrationStatus: string implements HasColor, HasLabel
      */
     public static function holdingSeats(): array
     {
-        return [self::PendingPayment, self::Confirmed];
+        return [self::PendingPayment, self::AwaitingVerification, self::Confirmed];
     }
 }

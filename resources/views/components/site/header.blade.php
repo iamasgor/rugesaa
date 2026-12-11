@@ -34,6 +34,7 @@
                 ['label' => 'Existing member', 'href' => route('portal')],
             ],
         ],
+        ['id' => 'representatives', 'label' => 'Representatives', 'href' => route('representatives')],
         ['id' => 'news', 'label' => 'News', 'href' => route('news.index')],
     ];
 @endphp

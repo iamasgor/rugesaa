@@ -26,8 +26,9 @@ use Illuminate\Support\Facades\Storage;
  * @property Specialization|null $specialization
  * @property string|null $position
  * @property string|null $organization
- * @property Sector $sector
+ * @property Sector|null $sector
  * @property string|null $location
+ * @property string|null $address
  * @property bool $mentor_opt_in
  * @property bool $show_in_directory
  * @property bool $newsletter_opt_in
@@ -36,7 +37,7 @@ use Illuminate\Support\Facades\Storage;
  */
 #[Fillable([
     'phone', 'photo_path', 'degree', 'batch', 'student_id', 'hall', 'specialization',
-    'position', 'organization', 'sector', 'location', 'mentor_opt_in', 'show_in_directory', 'newsletter_opt_in',
+    'position', 'organization', 'sector', 'location', 'address', 'mentor_opt_in', 'show_in_directory', 'newsletter_opt_in',
 ])]
 class MemberProfile extends Model
 {

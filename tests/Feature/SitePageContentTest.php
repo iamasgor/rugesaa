@@ -24,16 +24,16 @@ test('an admin edits the home page copy', function () {
         ->assertSchemaStateSet(['hero.title' => 'Stay on the map.'])
         ->fillForm([
             'hero.title' => 'Welcome home, geographers',
-            'benefits.steps' => [['text' => 'Sign up online.'], ['text' => 'Get verified.']],
+            'events.title' => 'Come back to Rajshahi',
         ])
         ->call('save')
         ->assertHasNoFormErrors();
 
-    expect(SitePage::Home->content()['benefits']['steps'])->toBe(['Sign up online.', 'Get verified.']);
+    expect(SitePage::Home->content()['events']['title'])->toBe('Come back to Rajshahi');
 
     $this->get(route('home'))
         ->assertSee('Welcome home, geographers')
-        ->assertSee('Get verified.')
+        ->assertSee('Come back to Rajshahi')
         ->assertDontSee('Stay on the map.')
         ->assertSee('Three ways to stay connected');
 });

@@ -20,10 +20,11 @@ use Illuminate\Support\Str;
 
 /**
  * @property int $id
+ * @property string|null $member_no
  * @property string $name
- * @property string $email
+ * @property string|null $email
  * @property Carbon|null $email_verified_at
- * @property string $password
+ * @property string|null $password
  * @property bool $is_admin
  * @property string|null $remember_token
  * @property Carbon|null $created_at
@@ -84,6 +85,26 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function latestMembership(): HasOne
     {
         return $this->hasOne(Membership::class)->latestOfMany();
+    }
+
+    /**
+     * The newest membership still waiting for payment or for the committee, if any.
+     */
+    public function pendingMembership(): ?Membership
+    {
+        return $this->memberships()
+            ->whereIn('status', [MembershipStatus::PendingPayment, MembershipStatus::PendingVerification])
+            ->latest('id')
+            ->first();
+    }
+
+    /**
+     * Active members can register for events; so can members whose membership is still
+     * pending, with the seat confirmed once the membership is active.
+     */
+    public function canRegisterForEvents(): bool
+    {
+        return $this->hasMemberAccess() || $this->pendingMembership() !== null;
     }
 
     /**
@@ -149,11 +170,20 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     }
 
     /**
-     * The member number shown in the portal, e.g. RUGESAA-0042.
+     * Text messages go to the mobile number on the member's profile.
+     */
+    public function routeNotificationForSms(): ?string
+    {
+        return $this->profile?->phone;
+    }
+
+    /**
+     * The member number the committee issued (e.g. LM2012001), which is also the login ID.
+     * Members registered before numbers were issued show their old portal number.
      */
     public function memberNumber(): string
     {
-        return 'RUGESAA-'.str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
+        return $this->member_no ?? 'RUGESAA-'.str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
     }
 
     /**

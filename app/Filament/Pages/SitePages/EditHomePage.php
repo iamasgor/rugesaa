@@ -70,23 +70,6 @@ class EditHomePage extends EditSitePage
                         ->columnSpanFull(),
                 ]),
 
-            Section::make('Member benefits')
-                ->columns(2)
-                ->schema([
-                    TextInput::make('benefits.eyebrow')->label('Small heading')->maxLength(120),
-                    TextInput::make('benefits.title')->label('Title')->required()->maxLength(160),
-                    Textarea::make('benefits.intro')->label('Introduction')->rows(2)->maxLength(500)->columnSpanFull(),
-                    TextInput::make('benefits.directory_title')->label('Directory search title')->required()->maxLength(160),
-                    Textarea::make('benefits.directory_body')->label('Directory search text')->rows(2)->maxLength(300),
-                    TextInput::make('benefits.steps_title')->label('Steps title')->required()->maxLength(160)->columnSpanFull(),
-                    Repeater::make('benefits.steps')
-                        ->label('Steps')
-                        ->simple(TextInput::make('text')->required()->maxLength(240))
-                        ->minItems(1)
-                        ->maxItems(6)
-                        ->columnSpanFull(),
-                ]),
-
             Section::make('Events')
                 ->description('Shown only when no upcoming event is published; otherwise the next event appears here.')
                 ->columns(2)

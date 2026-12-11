@@ -33,6 +33,7 @@ class MembershipActivated extends Notification implements ShouldQueue
             ->subject($membership->isRenewal() ? 'Your RUGESAA membership is renewed' : 'Welcome to RUGESAA — your membership is active')
             ->greeting($membership->isRenewal() ? 'Thanks for renewing' : 'Welcome to the network')
             ->line('Your '.$membership->plan->name.' membership is active. '.$validity)
+            ->line('Your member ID is **'.$membership->user->memberNumber().'**.')
             ->line('You can now search the alumni directory and register for events.')
             ->action('Open the members portal', route('portal'));
     }

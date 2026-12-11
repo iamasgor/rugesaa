@@ -21,7 +21,7 @@ class PortalController extends Controller
             'membership' => $current ?? $latest,
             'pending' => $latest !== null && ! $latest->is($current) && ! $latest->isCurrent() ? $latest : null,
             'canRenew' => $user->canRenewMembership(),
-            'renewalPlans' => MembershipPlan::query()->active()->get(),
+            'renewalPlans' => MembershipPlan::query()->forRenewal()->get(),
         ]);
     }
 

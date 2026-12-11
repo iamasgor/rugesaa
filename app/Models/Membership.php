@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Contracts\Payable;
+use App\Enums\EventRegistrationStatus;
 use App\Enums\MembershipStatus;
 use App\Notifications\MembershipActivated;
 use App\Notifications\MembershipRejected;
+use App\Services\MemberAccounts;
 use Carbon\CarbonInterface;
 use Database\Factories\MembershipFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,8 +15,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 
 /**
  * @property int $id
@@ -99,6 +103,16 @@ class Membership extends Model implements Payable
     }
 
     /**
+     * Event registrations booked and paid alongside this membership.
+     *
+     * @return HasMany<EventRegistration, $this>
+     */
+    public function eventRegistrations(): HasMany
+    {
+        return $this->hasMany(EventRegistration::class);
+    }
+
+    /**
      * @return MorphMany<Payment, $this>
      */
     public function payments(): MorphMany
@@ -137,16 +151,22 @@ class Membership extends Model implements Payable
         return 'Membership';
     }
 
+    /**
+     * Members who can log in return to the portal; new members, who have no password yet,
+     * return to the signed status page of their application.
+     */
     public function paymentReturnUrl(): string
     {
-        return route('portal');
+        return $this->user->password === null
+            ? URL::signedRoute('memberships.status', $this)
+            : route('portal');
     }
 
     public function paymentSuccessMessage(): string
     {
         return $this->isRenewal()
             ? 'Payment received. Your membership has been renewed.'
-            : 'Payment received. We will verify your batch and activate your membership.';
+            : 'Payment received. Once the committee verifies your details, we will send your member ID and password by SMS and email.';
     }
 
     /**
@@ -201,7 +221,20 @@ class Membership extends Model implements Payable
             'rejection_reason' => null,
         ])->save();
 
+        $accounts = app(MemberAccounts::class);
+        $accounts->issueNumber($this->user, $this->plan);
+
+        // Members who registered without a password get their login details now.
+        if ($this->user->password === null) {
+            $accounts->sendLoginDetails($this->user);
+        }
+
         $this->user->notify(new MembershipActivated($this));
+
+        $this->eventRegistrations()
+            ->where('status', EventRegistrationStatus::AwaitingVerification)
+            ->get()
+            ->each(fn (EventRegistration $registration) => $registration->confirm());
     }
 
     public function reject(User $admin, string $reason): void
@@ -214,5 +247,11 @@ class Membership extends Model implements Payable
         ])->save();
 
         $this->user->notify(new MembershipRejected($this));
+
+        // Seats booked with this membership are released; the committee refunds what was paid.
+        $this->eventRegistrations()
+            ->where('status', EventRegistrationStatus::AwaitingVerification)
+            ->get()
+            ->each(fn (EventRegistration $registration) => $registration->cancel());
     }
 }

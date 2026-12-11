@@ -17,15 +17,21 @@ class MembersTable
             ->modifyQueryUsing(fn ($query) => $query->with(['profile', 'currentMembership.plan']))
             ->defaultSort('created_at', 'desc')
             ->columns([
+                TextColumn::make('member_no')
+                    ->label('Member ID')
+                    ->placeholder('—')
+                    ->fontFamily('mono')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('name')
-                    ->description(fn (User $record): string => $record->email)
+                    ->description(fn (User $record): ?string => $record->email)
                     ->searchable(['name', 'email'])
                     ->sortable(),
                 TextColumn::make('profile.phone')
                     ->label('Phone')
                     ->searchable(),
                 TextColumn::make('profile.batch')
-                    ->label('Batch')
+                    ->label('Passing year')
                     ->searchable(),
                 TextColumn::make('profile.student_id')
                     ->label('Student ID')
@@ -45,6 +51,7 @@ class MembersTable
                 EditAction::make(),
                 ActionGroup::make([
                     MemberPasswordActions::setPassword(),
+                    MemberPasswordActions::sendLoginDetails(),
                     MemberPasswordActions::sendResetLink(),
                 ]),
             ]);

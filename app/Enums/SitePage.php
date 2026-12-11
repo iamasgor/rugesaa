@@ -19,6 +19,11 @@ enum SitePage: string
     case Contact = 'contact';
 
     /**
+     * The donation page: payment information, support contacts and transparency notes.
+     */
+    case Donate = 'donate';
+
+    /**
      * The saved content laid over the defaults, section by section, so a section
      * added in code later still renders before anyone has saved it.
      *
@@ -63,6 +68,39 @@ enum SitePage: string
     {
         return match ($this) {
             self::Contact => self::contactDefaults(),
+            self::Donate => [
+                'intro' => [
+                    'title' => 'Personal Donation',
+                    'intro' => 'Support your preferred campaign by making a personal contribution.',
+                ],
+                'payment' => [
+                    'title' => 'Personal Donation Payment Information',
+                    'intro' => 'Use the official payment details below for your donation. If you pay through a bank, fill in the Bank & Payment Information section of the form.',
+                    'bank_name' => 'Sonali Bank PLC',
+                    'branch' => 'Rajshahi University Branch, Rajshahi',
+                    'account_name' => '',
+                    'account_number' => '',
+                    'routing_number' => '200810179',
+                    'branch_address' => 'Shahid Captain M. M. Mansur Ali Administration Building, University of Rajshahi, Rajshahi, Bangladesh',
+                    'branch_email' => 'brrucb@sonalibank.com.bd',
+                    'branch_phone' => '+880 2 588865091',
+                ],
+                'support' => [
+                    'title' => 'Help & Support',
+                    'intro' => 'Need assistance with donation or payment verification? Contact the support team.',
+                    'contacts' => [
+                        ['name' => 'Prof. Dr. Md. Latifur Rahman Sarker', 'role' => 'Chairman, Department of Geography & Environmental Studies; Chairman, RUGESAA', 'phone' => '+88 01765527657', 'email' => 'lrsarker@ru.ac.bd'],
+                        ['name' => 'Sabbir Ahmed Sweet', 'role' => '', 'phone' => '01777252187', 'email' => ''],
+                        ['name' => 'Shehan Tawsif', 'role' => '', 'phone' => '01774813504', 'email' => ''],
+                        ['name' => 'Md. Nurul Haque Moral', 'role' => '', 'phone' => '+880 1516-594866', 'email' => ''],
+                    ],
+                ],
+                'transparency' => [
+                    'title' => 'Donation Transparency',
+                    'intro' => 'Every donation is reviewed by the administration before it is added to the fund.',
+                    'points' => ['Secure Admin Verification', 'Transparent Fund Management', 'Campaign Progress Tracking'],
+                ],
+            ],
             self::Home => [
                 'hero' => [
                     'eyebrow' => 'Since 1955 · 24.3715° N, 88.6364° E',
@@ -79,19 +117,6 @@ enum SitePage: string
                         ['title' => 'Become a member', 'body' => 'Register once, get verified by the committee and unlock the members portal.', 'cta' => 'Register'],
                     ],
                 ],
-                'benefits' => [
-                    'eyebrow' => 'Member benefits',
-                    'title' => 'Your network works for you',
-                    'intro' => 'Register once to unlock the members portal: the alumni directory, your membership record and early reunion booking.',
-                    'directory_title' => 'Where did your batchmates end up?',
-                    'directory_body' => 'Search by name, batch, specialization, profession or city. The directory is open to verified members.',
-                    'steps_title' => 'How membership works',
-                    'steps' => [
-                        'Register with your batch, student ID and current work.',
-                        'Pay the fee online with bKash, Nagad, Rocket or card. Students join free.',
-                        'The committee checks your batch against department records and activates your membership.',
-                    ],
-                ],
                 'events' => [
                     'eyebrow' => 'Reunions & events',
                     'title' => 'Come home to the department',
@@ -106,7 +131,7 @@ enum SitePage: string
                 'join' => [
                     'eyebrow' => 'Membership',
                     'title' => 'Your degree came with a network. Claim it.',
-                    'body' => 'Students join free as associates. Graduates choose a yearly or a life membership.',
+                    'body' => 'Choose a life, general or youth membership. Register online and pay in minutes.',
                 ],
                 'contact' => [
                     'eyebrow' => 'Stay in touch',

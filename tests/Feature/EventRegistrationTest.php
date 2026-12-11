@@ -30,7 +30,7 @@ function eventMember(): User
 function fakeGatewaySession(): void
 {
     Http::fake([
-        'sandbox.sslcommerz.com/gwprocess/*' => Http::response(['status' => 'SUCCESS', 'GatewayPageURL' => 'https://sandbox.sslcommerz.com/pay/xyz']),
+        'sandbox.paystation.com.bd/initiate-payment' => Http::response(['status_code' => '200', 'status' => 'success', 'payment_url' => 'https://sandbox.paystation.com.bd/checkout/xyz']),
     ]);
 }
 
@@ -58,7 +58,7 @@ test('a paid registration holds the seat and sends the member to the gateway wit
 
     $this->actingAs($member)
         ->post(route('events.register', $event), ['guests' => 2])
-        ->assertRedirect('https://sandbox.sslcommerz.com/pay/xyz');
+        ->assertRedirect('https://sandbox.paystation.com.bd/checkout/xyz');
 
     $registration = EventRegistration::query()->sole();
     $payment = Payment::query()->sole();
@@ -83,10 +83,10 @@ test('a validated payment confirms the event registration and returns to the eve
     ]);
 
     Http::fake([
-        'sandbox.sslcommerz.com/validator/*' => Http::response(['status' => 'VALID', 'tran_id' => 'RUGEVENT1', 'currency_type' => 'BDT', 'currency_amount' => '1500.00']),
+        'sandbox.paystation.com.bd/transaction-status' => Http::response(['status_code' => '200', 'data' => ['invoice_number' => 'RUGEVENT1', 'trx_status' => 'Success', 'trx_id' => 'TRX1', 'payment_amount' => '1500', 'payment_method' => 'bKash']]),
     ]);
 
-    $this->post(route('payments.sslcommerz.success'), ['tran_id' => 'RUGEVENT1', 'val_id' => 'VAL9'])
+    $this->get(route('payments.paystation.callback', ['status' => 'Successful', 'invoice_number' => 'RUGEVENT1', 'trx_id' => 'TRX1']))
         ->assertRedirect(route('events.show', $event));
 
     expect($registration->fresh()->status)->toBe(EventRegistrationStatus::Confirmed)
@@ -95,8 +95,8 @@ test('a validated payment confirms the event registration and returns to the eve
     Notification::assertSentTo($registration->user, EventRegistrationConfirmed::class);
 });
 
-test('members who are not active cannot register', function () {
-    $membership = Membership::factory()->pendingVerification()->create();
+test('members without an active or pending membership cannot register', function () {
+    $membership = Membership::factory()->expired()->create();
     $event = Event::factory()->create();
 
     $this->actingAs($membership->user)
@@ -193,7 +193,7 @@ test('a member can resume payment for a held seat', function () {
 
     $this->actingAs($member)
         ->post(route('events.registration.pay', $event))
-        ->assertRedirect('https://sandbox.sslcommerz.com/pay/xyz');
+        ->assertRedirect('https://sandbox.paystation.com.bd/checkout/xyz');
 });
 
 test('my events lists the member\'s upcoming registrations', function () {

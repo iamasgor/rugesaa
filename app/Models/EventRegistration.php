@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $event_id
  * @property int $user_id
+ * @property int|null $membership_id
  * @property int $guests
  * @property int $amount
  * @property EventRegistrationStatus $status
@@ -62,6 +63,17 @@ class EventRegistration extends Model implements Payable
     }
 
     /**
+     * The new or renewing membership this registration was booked alongside. Its fee is
+     * paid together with the event fee, and the seat is confirmed once it is active.
+     *
+     * @return BelongsTo<Membership, $this>
+     */
+    public function membership(): BelongsTo
+    {
+        return $this->belongsTo(Membership::class);
+    }
+
+    /**
      * @return MorphMany<Payment, $this>
      */
     public function payments(): MorphMany
@@ -74,9 +86,30 @@ class EventRegistration extends Model implements Payable
         return $this->status === EventRegistrationStatus::Confirmed;
     }
 
+    public function isAwaitingVerification(): bool
+    {
+        return $this->status === EventRegistrationStatus::AwaitingVerification;
+    }
+
+    /**
+     * Confirmed, or paid and waiting only for the committee to verify the membership.
+     */
+    public function isSettled(): bool
+    {
+        return $this->isConfirmed() || $this->isAwaitingVerification();
+    }
+
     public function needsPayment(): bool
     {
-        return $this->status === EventRegistrationStatus::PendingPayment && $this->amount > 0;
+        return $this->status === EventRegistrationStatus::PendingPayment && $this->paymentAmount() > 0;
+    }
+
+    /**
+     * The unpaid fee of the membership booked alongside, or 0 once it has been paid.
+     */
+    public function membershipFeeDue(): int
+    {
+        return $this->membership?->needsPayment() ? $this->membership->amount : 0;
     }
 
     /**
@@ -85,7 +118,7 @@ class EventRegistration extends Model implements Payable
     public function canBeCancelledByMember(): bool
     {
         return $this->status === EventRegistrationStatus::PendingPayment
-            || ($this->isConfirmed() && $this->amount === 0);
+            || ($this->isSettled() && $this->amount === 0);
     }
 
     public function confirm(): void
@@ -99,6 +132,23 @@ class EventRegistration extends Model implements Payable
         $this->user->notify(new EventRegistrationConfirmed($this));
     }
 
+    /**
+     * Confirm the seat, unless the membership booked alongside still waits for the committee.
+     */
+    public function settle(): void
+    {
+        if ($this->membership !== null && ! $this->membership->isCurrent()) {
+            $this->forceFill([
+                'status' => EventRegistrationStatus::AwaitingVerification,
+                'cancelled_at' => null,
+            ])->save();
+
+            return;
+        }
+
+        $this->confirm();
+    }
+
     public function cancel(): void
     {
         $this->forceFill([
@@ -109,12 +159,14 @@ class EventRegistration extends Model implements Payable
 
     public function paymentAmount(): int
     {
-        return $this->amount;
+        return $this->amount + $this->membershipFeeDue();
     }
 
     public function paymentDescription(): string
     {
-        return 'RUGESAA event: '.$this->event->title;
+        return $this->membershipFeeDue() > 0
+            ? 'RUGESAA '.$this->membership?->plan->name.' membership + event: '.$this->event->title
+            : 'RUGESAA event: '.$this->event->title;
     }
 
     public function paymentCategory(): string
@@ -122,23 +174,37 @@ class EventRegistration extends Model implements Payable
         return 'Event';
     }
 
+    /**
+     * New members booked alongside their membership cannot log in yet, so they return to
+     * the signed status page of their membership application instead of the event page.
+     */
     public function paymentReturnUrl(): string
     {
-        return route('events.show', $this->event);
+        return $this->membership !== null && $this->user->password === null
+            ? $this->membership->paymentReturnUrl()
+            : route('events.show', $this->event);
     }
 
     public function paymentSuccessMessage(): string
     {
-        return "Payment received. You're registered — we've emailed your confirmation.";
+        return $this->isAwaitingVerification()
+            ? 'Payment received. Your seat is held, and your registration will be confirmed once the committee verifies your membership.'
+            : "Payment received. You're registered — we've emailed your confirmation.";
     }
 
     /**
-     * Money was taken, so confirm the seat even if the member cancelled while paying.
+     * Money was taken, so settle the seat even if the member cancelled while paying.
+     * A membership paid for in the same payment moves on to verification (or activates, for a renewal).
      */
     public function markAsPaid(Payment $payment): void
     {
-        if (! $this->isConfirmed()) {
-            $this->confirm();
+        if ($this->membership?->needsPayment()) {
+            $this->membership->markAsPaid($payment);
+            $this->membership->refresh();
+        }
+
+        if (! $this->isSettled()) {
+            $this->settle();
         }
     }
 }

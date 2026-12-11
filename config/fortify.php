@@ -45,7 +45,8 @@ return [
     |
     */
 
-    'username' => 'email',
+    // Members log in with their member number (e.g. LM200212) or email; see FortifyServiceProvider.
+    'username' => 'login',
 
     'email' => 'email',
 
@@ -162,7 +163,6 @@ return [
     */
 
     'features' => [
-        Features::registration(),
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::updatePasswords(),

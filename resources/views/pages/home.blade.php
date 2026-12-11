@@ -1,14 +1,19 @@
 @php
     $sectionTitle = 'text-[clamp(34px,4vw,52px)] leading-[1.02] font-extrabold tracking-tight';
-    ['hero' => $hero, 'engage' => $engage, 'benefits' => $benefits, 'events' => $eventsCopy, 'news' => $newsCopy, 'join' => $join, 'contact' => $contactCopy] = $content;
+    $heroSlides = [
+        ['image' => 'images/department.jpg', 'eyebrow' => 'Explore & discover', 'title' => 'Knowledge Without Boundaries', 'body' => 'Sharing ideas and opportunities across generations.'],
+        ['image' => 'images/reunion.jpg', 'eyebrow' => 'Come home', 'title' => 'Reunions That Bring Us Back', 'body' => 'Every batch, one campus, the same old friendships.'],
+        ['image' => 'images/hero.jpg', 'eyebrow' => 'Give back', 'title' => 'Mentor the Next Cohort', 'body' => 'Guide today\'s students into research, planning and policy.'],
+    ];
+    ['hero' => $hero, 'engage' => $engage, 'events' => $eventsCopy, 'news' => $newsCopy, 'join' => $join, 'contact' => $contactCopy] = $content;
 @endphp
 
 <x-layouts.site active="home">
     <section aria-labelledby="hero-title" class="relative flex min-h-[660px] items-end overflow-hidden bg-forest text-paper">
         <img src="{{ App\Enums\SitePage::imageUrl($hero['image'], 'images/hero.jpg') }}" alt=""" class="absolute inset-0 size-full object-cover object-[center_58%]">
-        <div aria-hidden="true" class="absolute inset-0 bg-[linear-gradient(90deg,rgba(16,41,31,0.9)_0%,rgba(16,41,31,0.72)_42%,rgba(16,41,31,0.12)_78%)]"></div>
+        <div aria-hidden="true" class="absolute inset-0 bg-[linear-gradient(90deg,rgba(16,41,31,0.9)_0%,rgba(16,41,31,0.72)_42%,rgba(16,41,31,0.12)_78%)] lg:bg-[linear-gradient(110deg,rgba(16,41,31,0.94)_0%,rgba(16,41,31,0.86)_50%,rgba(29,67,55,0.8)_100%)]"></div>
         <x-site.contours viewBox="0 0 900 640" aspect="xMinYMax slice" origin="120 600" :rings="[[0.6, 0], [1.1, 8], [1.6, 16], [2.1, 24], [2.6, 32], [3.1, 40], [3.6, 48]]" />
-        <div class="relative mx-auto w-full max-w-7xl px-4 pt-34 pb-24 sm:px-8">
+        <div class="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-14 px-4 pt-34 pb-24 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)]">
             <div class="flex max-w-2xl flex-col gap-6">
                 @if (filled($hero['eyebrow']))
                     <x-site.eyebrow tone="text-amber">{{ $hero['eyebrow'] }}</x-site.eyebrow>
@@ -23,6 +28,7 @@
                     <a href="{{ route('directory') }}" class="flex min-h-13 items-center rounded-xs border-[1.5px] border-mist px-6.5 text-[17px] font-semibold text-paper no-underline hover:text-amber">Find a classmate</a>
                 </div>
             </div>
+            <x-site.hero-carousel :slides="$heroSlides" class="hidden w-full lg:block" />
         </div>
     </section>
 
@@ -56,38 +62,107 @@
         </div>
     </section>
 
-    <section aria-labelledby="benefits-title" class="mx-auto flex max-w-7xl flex-col gap-12 px-4 py-26 sm:px-8">
+    <section id="alumni-network" aria-labelledby="network-title" class="mx-auto flex max-w-7xl scroll-mt-6 flex-col gap-10 px-4 py-24 sm:px-8">
         <div class="flex flex-col items-center gap-4 text-center">
-            <x-site.eyebrow>{{ $benefits['eyebrow'] }}</x-site.eyebrow>
-            <h2 id="benefits-title" class="{{ $sectionTitle }}">{{ $benefits['title'] }}</h2>
-            <p class="max-w-xl text-[17px] leading-relaxed text-body">{{ $benefits['intro'] }}</p>
+            <x-site.eyebrow>Find your batchmates</x-site.eyebrow>
+            <h2 id="network-title" class="{{ $sectionTitle }}">Alumni Directory &amp; Network</h2>
+            <p class="max-w-xl text-[17px] leading-relaxed text-body">Search verified members by name, passing year or membership type.</p>
         </div>
-        <div class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
-            <form method="GET" action="{{ route('directory') }}" aria-labelledby="dir-title" class="flex flex-col gap-3.5 rounded-sm bg-paper-dim p-7">
-                <h3 id="dir-title" class="text-[22px] font-bold">{{ $benefits['directory_title'] }}</h3>
-                <p class="text-[15px] leading-normal text-body">{{ $benefits['directory_body'] }}</p>
-                <label for="home-q" class="text-sm font-semibold">Name or keyword</label>
-                <input id="home-q" name="search" type="search" placeholder="e.g. hydrology, Rahman, World Bank" class="min-h-12 rounded-xs border border-line-strong bg-white px-3.5 text-base">
-                <button type="submit" class="mt-auto flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xs bg-forest text-base font-bold text-paper hover:bg-ink">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-                    Search alumni
-                </button>
-            </form>
-            <div class="flex flex-col gap-5 rounded-sm bg-ink p-7 text-paper">
-                <h3 class="text-[22px] font-bold">{{ $benefits['steps_title'] }}</h3>
-                <ol class="flex flex-col gap-4">
-                    @foreach ($benefits['steps'] as $step)
-                        <li class="grid grid-cols-[36px_minmax(0,1fr)] items-start gap-3.5">
-                            <span class="flex size-8 items-center justify-center rounded-full border-[1.5px] border-amber font-mono text-[13px] text-amber">{{ $loop->iteration }}</span>
-                            <span class="text-base leading-normal text-mist">{{ $step }}</span>
-                        </li>
-                    @endforeach
-                </ol>
-                <div class="mt-auto flex flex-wrap gap-3">
-                    <a href="{{ route('register') }}" class="flex min-h-12 items-center rounded-xs bg-amber px-5.5 text-base font-bold text-ink no-underline hover:text-ink">Register now</a>
-                    <a href="{{ route('login') }}" class="flex min-h-12 items-center rounded-xs border-[1.5px] border-mist-dim px-5.5 text-base font-semibold text-paper no-underline hover:text-amber">Members login</a>
-                </div>
+        <livewire:alumni-network />
+    </section>
+
+    @php
+        $statCategories = ['general' => 'Total General Member', 'life' => 'Total Life Member', 'youth' => 'Total Youth Member'];
+        $chartSeries = ['life' => ['label' => 'Life Member', 'color' => '#D08A10'], 'general' => ['label' => 'General Member', 'color' => '#2F855F']];
+        $chartYears = collect($alumniStatistics['years'])
+            ->filter(fn (array $row): bool => $row['life'] + $row['general'] > 0)
+            ->sortBy('year')
+            ->values()
+            ->all();
+        $chartMax = max([1, ...array_column($chartYears, 'life'), ...array_column($chartYears, 'general')]);
+        $chartStep = (int) max(1, ceil($chartMax / 4));
+        $chartTop = (int) (ceil($chartMax / $chartStep) * $chartStep);
+        $chartTicks = range(0, $chartTop, $chartStep);
+    @endphp
+    <section aria-labelledby="statistics-title" class="bg-[#ECEEE6]">
+        <div class="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-24 sm:px-8">
+            <div class="flex flex-col items-center gap-3 text-center">
+                <x-site.eyebrow>Alumni Statistics</x-site.eyebrow>
+                <h2 id="statistics-title" class="{{ $sectionTitle }} max-w-3xl text-balance">Passing Year-wise Alumni Registration Overview</h2>
             </div>
+
+            <dl class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                @foreach ($statCategories as $key => $label)
+                    <div class="flex flex-col gap-2 border-b-4 border-forest bg-white px-7 py-8 text-center">
+                        <dt class="font-mono text-[13px] tracking-[0.12em] text-muted uppercase">{{ $label }}</dt>
+                        <dd class="text-[56px] leading-none font-extrabold text-forest">{{ number_format($alumniStatistics['totals'][$key]) }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+
+            @if ($chartYears !== [])
+                <figure class="flex flex-col gap-5 rounded-sm border border-line bg-white p-5 sm:p-7">
+                    <figcaption class="flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-lg font-bold">Life and General members by passing year</span>
+                        <span class="flex gap-5 text-sm text-body">
+                            @foreach ($chartSeries as $series)
+                                <span class="flex items-center gap-2"><span aria-hidden="true" class="size-3 rounded-[3px]" style="background-color: {{ $series['color'] }}"></span>{{ $series['label'] }}</span>
+                            @endforeach
+                        </span>
+                    </figcaption>
+
+                    <div class="flex gap-2" aria-hidden="true">
+                        <div class="relative mt-7 h-64 w-7 shrink-0 text-right font-mono text-xs text-muted">
+                            @foreach ($chartTicks as $tick)
+                                <span class="absolute right-0 translate-y-1/2" style="bottom: {{ $tick / $chartTop * 100 }}%">{{ $tick }}</span>
+                            @endforeach
+                        </div>
+                        <div class="min-w-0 flex-1 overflow-x-auto pt-7 pb-1">
+                            <div class="relative h-64" style="min-width: {{ count($chartYears) * 64 }}px">
+                                @foreach ($chartTicks as $tick)
+                                    <span class="absolute inset-x-0 h-px {{ $tick === 0 ? 'bg-line-strong' : 'bg-line' }}" style="bottom: {{ $tick / $chartTop * 100 }}%"></span>
+                                @endforeach
+                                <div class="absolute inset-0 flex">
+                                    @foreach ($chartYears as $row)
+                                        <div class="group relative flex flex-1 items-end justify-center gap-0.5">
+                                            @foreach ($chartSeries as $key => $series)
+                                                <div class="relative flex h-full w-6 items-end">
+                                                    <div class="relative w-full rounded-t-[4px]" style="height: {{ $row[$key] / $chartTop * 100 }}%; background-color: {{ $series['color'] }}">
+                                                        @if ($row[$key] > 0)
+                                                            <span class="absolute inset-x-0 -top-5 text-center text-xs font-semibold text-body tabular-nums">{{ $row[$key] }}</span>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                            <div class="pointer-events-none absolute top-0 left-1/2 z-10 hidden -translate-x-1/2 rounded-xs bg-ink px-3 py-2 text-xs whitespace-nowrap text-paper shadow-lg group-hover:block">
+                                                <span class="block font-mono font-semibold">{{ $row['year'] }}</span>
+                                                @foreach ($chartSeries as $key => $series)
+                                                    <span class="flex items-center gap-1.5"><span class="size-2 rounded-[2px]" style="background-color: {{ $series['color'] }}"></span>{{ $series['label'] }}: {{ $row[$key] }}</span>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                            <div class="flex pt-2 font-mono text-xs text-muted" style="min-width: {{ count($chartYears) * 64 }}px">
+                                @foreach ($chartYears as $row)
+                                    <span class="flex-1 text-center">{{ $row['year'] }}</span>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+
+                    <table class="sr-only">
+                        <caption>Life and General members by passing year</caption>
+                        <thead><tr><th scope="col">Passing year</th>@foreach ($chartSeries as $series)<th scope="col">{{ $series['label'] }}</th>@endforeach</tr></thead>
+                        <tbody>
+                            @foreach ($chartYears as $row)
+                                <tr><th scope="row">{{ $row['year'] }}</th>@foreach ($chartSeries as $key => $series)<td>{{ $row[$key] }}</td>@endforeach</tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </figure>
+            @endif
         </div>
     </section>
 

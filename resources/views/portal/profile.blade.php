@@ -24,7 +24,7 @@
                 <legend class="pb-4.5 text-[22px] font-bold">Verified record</legend>
                 <dl class="grid grid-cols-1 gap-4 text-[15px] sm:grid-cols-3">
                     <div class="flex flex-col gap-1"><dt class="text-muted">Name</dt><dd class="font-semibold">{{ $user->name }}</dd></div>
-                    <div class="flex flex-col gap-1"><dt class="text-muted">Batch</dt><dd class="font-semibold">{{ $profile->batch }}</dd></div>
+                    <div class="flex flex-col gap-1"><dt class="text-muted">Passing year</dt><dd class="font-semibold">{{ $profile->batch }}</dd></div>
                     <div class="flex flex-col gap-1"><dt class="text-muted">Degree</dt><dd class="font-semibold">{{ $profile->degree->getLabel() }}</dd></div>
                     @if (filled($profile->student_id))
                         <div class="flex flex-col gap-1"><dt class="text-muted">Student ID</dt><dd class="font-semibold">{{ $profile->student_id }}</dd></div>
@@ -38,6 +38,9 @@
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <x-form.input name="phone" label="Mobile number" type="tel" autocomplete="tel" :value="$profile->phone" required />
                     <x-form.input name="photo" label="Profile photo" hint="(max 2 MB)" type="file" accept="image/*" />
+                    <div class="sm:col-span-2">
+                        <x-form.textarea name="address" label="Current / Permanent Address" rows="3" :value="$profile->address" />
+                    </div>
                 </div>
                 @if ($profile->photoUrl())
                     <div class="flex items-center gap-4">
@@ -52,7 +55,7 @@
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <x-form.input name="position" label="Current position" autocomplete="organization-title" :value="$profile->position" />
                     <x-form.input name="organization" label="Organization" autocomplete="organization" :value="$profile->organization" />
-                    <x-form.select name="sector" label="Sector" :options="$optionsFor(Sector::class)" :value="$profile->sector->value" />
+                    <x-form.select name="sector" label="Sector" :options="['' => 'Not set'] + $optionsFor(Sector::class)" :value="$profile->sector?->value" />
                     <x-form.input name="location" label="City & country" :value="$profile->location" />
                     <x-form.select name="specialization" label="Specialization / thesis area" :options="['' => 'Not set'] + $optionsFor(Specialization::class)" :value="$profile->specialization?->value" />
                     <x-form.input name="hall" label="Hall of residence" :value="$profile->hall" />

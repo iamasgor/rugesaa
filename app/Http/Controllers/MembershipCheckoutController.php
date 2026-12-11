@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\PaymentGatewayException;
 use App\Models\Membership;
-use App\Services\SslCommerzGateway;
+use App\Services\PayStationGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -25,7 +25,7 @@ class MembershipCheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request, Membership $membership, SslCommerzGateway $gateway): RedirectResponse
+    public function store(Request $request, Membership $membership, PayStationGateway $gateway): RedirectResponse
     {
         Gate::authorize('pay', $membership);
 

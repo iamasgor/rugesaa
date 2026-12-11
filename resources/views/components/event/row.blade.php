@@ -19,6 +19,8 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
                 Going
             </span>
+        @elseif ($registration?->isAwaitingVerification())
+            <span class="flex min-h-11 items-center rounded-xs border-[1.5px] border-line-strong px-4.5 text-[15px] font-bold text-muted">Awaiting verification</span>
         @elseif ($registration?->needsPayment())
             <a href="{{ route('events.show', $event) }}" class="flex min-h-11 items-center rounded-xs bg-amber px-5 text-[15px] font-bold text-ink no-underline hover:text-ink">Complete payment</a>
         @else

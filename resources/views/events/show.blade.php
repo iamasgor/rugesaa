@@ -94,8 +94,11 @@
                     @else
                         <p class="text-sm text-muted">Can't make it? <a href="{{ route('contact') }}">Contact us</a> about a refund.</p>
                     @endif
+                @elseif ($registration?->isAwaitingVerification())
+                    <p role="status" class="text-lg font-bold text-forest">Registration received</p>
+                    <p class="text-[15px]">Your {{ $registration->guests > 0 ? 'seats are' : 'seat is' }} held. We'll confirm your registration by email once the committee verifies your membership.</p>
                 @elseif ($registration?->needsPayment())
-                    <p class="text-[15px]">Your {{ $registration->guests > 0 ? 'seats are' : 'seat is' }} held. Pay <strong>BDT {{ number_format($registration->amount) }}</strong> to confirm.</p>
+                    <p class="text-[15px]">Your {{ $registration->guests > 0 ? 'seats are' : 'seat is' }} held. Pay <strong>BDT {{ number_format($registration->paymentAmount()) }}</strong>{{ $registration->membershipFeeDue() > 0 ? ' (membership + registration)' : '' }} to confirm.</p>
                     @if ($isOpen)
                         <form method="POST" action="{{ route('events.registration.pay', $event) }}">
                             @csrf
@@ -112,11 +115,14 @@
                 @elseif ($isFull)
                     <p class="text-[15px] font-semibold text-muted">This event is full.</p>
                 @elseif ($user === null)
-                    <p class="text-[15px]">Registration is open to active members.</p>
-                    <a href="{{ route('login') }}" class="flex min-h-12 items-center justify-center rounded-xs bg-forest px-5 font-bold text-paper no-underline hover:bg-ink hover:text-paper">Log in to register</a>
-                    <a href="{{ route('register') }}" class="text-[15px] font-semibold">Not a member yet? Join →</a>
-                @elseif (! $user->hasMemberAccess())
+                    <p class="text-[15px]">New and existing members register here. New members pay the membership and registration fees together.</p>
+                    <a href="{{ route('events.signup', $event) }}" class="flex min-h-12 items-center justify-center rounded-xs bg-forest px-5 font-bold text-paper no-underline hover:bg-ink hover:text-paper">Register</a>
+                    <a href="{{ route('events.signup.login', $event) }}" class="text-[15px] font-semibold">Already a member? Log in →</a>
+                @elseif (! $user->canRegisterForEvents())
                     <p class="text-[15px]">Registration opens once your membership is active. <a href="{{ route('portal') }}">Check your membership</a>.</p>
+                @elseif (! $user->hasMemberAccess())
+                    <p class="text-[15px]">Your membership is still pending. You can register now; your seat is confirmed once the committee verifies your membership.</p>
+                    <a href="{{ route('events.signup', $event) }}" class="flex min-h-12 items-center justify-center rounded-xs bg-forest px-5 font-bold text-paper no-underline hover:bg-ink hover:text-paper">Register</a>
                 @else
                     <form method="POST" action="{{ route('events.register', $event) }}" class="flex flex-col gap-4">
                         @csrf

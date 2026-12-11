@@ -1,4 +1,4 @@
-@props(['name', 'label', 'rows' => 6])
+@props(['name', 'label', 'rows' => 6, 'value' => null])
 
 <div class="flex flex-col gap-1.5">
     <label for="{{ $name }}" class="text-sm font-semibold">{{ $label }}</label>
@@ -12,7 +12,7 @@
             'border-line-strong' => ! $errors->has($name),
             'border-amber-deep' => $errors->has($name),
         ]) }}
-    >{{ old($name) }}</textarea>
+    >{{ old($name, $value) }}</textarea>
     @error($name)
         <p id="{{ $name }}-error" class="text-sm font-semibold text-amber-deep">{{ $message }}</p>
     @enderror

@@ -12,8 +12,8 @@ class PaymentInfolist
         return $schema
             ->columns(3)
             ->components([
-                TextEntry::make('tran_id')->label('Transaction ID')->copyable(),
-                TextEntry::make('val_id')->label('Validation ID')->placeholder('—')->copyable(),
+                TextEntry::make('tran_id')->label('Invoice number')->copyable(),
+                TextEntry::make('val_id')->label('PayStation transaction ID')->placeholder('—')->copyable(),
                 TextEntry::make('status')->badge(),
                 TextEntry::make('user.name')->label('Member')->placeholder('Guest'),
                 TextEntry::make('user.email')->label('Email')->placeholder('—'),

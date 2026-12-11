@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Members\Actions;
 
 use App\Models\User;
+use App\Services\MemberAccounts;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -48,6 +49,25 @@ class MemberPasswordActions
     }
 
     /**
+     * Generate a new password and send it with the member ID by SMS and email.
+     */
+    public static function sendLoginDetails(): Action
+    {
+        return Action::make('sendLoginDetails')
+            ->label('Send login details')
+            ->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)
+            ->color('gray')
+            ->visible(fn (User $record): bool => $record->member_no !== null)
+            ->requiresConfirmation()
+            ->modalDescription(fn (User $record): string => 'A new password will be generated and sent with member ID '.$record->member_no.' by SMS'.($record->email ? ' and email' : '').'. The old password stops working.')
+            ->action(function (User $record, MemberAccounts $accounts): void {
+                $accounts->sendLoginDetails($record);
+
+                Notification::make()->title('Login details sent')->success()->send();
+            });
+    }
+
+    /**
      * Email the member a link to choose their own password.
      */
     public static function sendResetLink(): Action
@@ -56,6 +76,7 @@ class MemberPasswordActions
             ->label('Email reset link')
             ->icon(Heroicon::OutlinedEnvelope)
             ->color('gray')
+            ->visible(fn (User $record): bool => filled($record->email))
             ->requiresConfirmation()
             ->modalDescription(fn (User $record): string => 'A password reset link will be sent to '.$record->email.'.')
             ->action(function (User $record): void {

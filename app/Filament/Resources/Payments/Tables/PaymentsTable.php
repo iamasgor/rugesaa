@@ -17,7 +17,7 @@ class PaymentsTable
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('tran_id')
-                    ->label('Transaction')
+                    ->label('Invoice')
                     ->searchable()
                     ->copyable(),
                 TextColumn::make('user.name')

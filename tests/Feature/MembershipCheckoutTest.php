@@ -43,20 +43,17 @@ test('a membership that is already paid skips checkout', function () {
         ->assertRedirect(route('portal'));
 });
 
-test('paying opens an SSLCommerz session and redirects to the gateway', function () {
+test('paying opens a PayStation checkout and redirects to the gateway', function () {
     $membership = Membership::factory()->create(['amount' => 5000]);
     MemberProfile::factory()->for($membership->user)->create();
 
     Http::fake([
-        'sandbox.sslcommerz.com/gwprocess/*' => Http::response([
-            'status' => 'SUCCESS',
-            'GatewayPageURL' => 'https://sandbox.sslcommerz.com/EasyCheckOut/abc',
-        ]),
+        'sandbox.paystation.com.bd/initiate-payment' => Http::response(['status_code' => '200', 'status' => 'success', 'payment_url' => 'https://sandbox.paystation.com.bd/checkout/abc']),
     ]);
 
     $this->actingAs($membership->user)
         ->post(route('memberships.pay', $membership))
-        ->assertRedirect('https://sandbox.sslcommerz.com/EasyCheckOut/abc');
+        ->assertRedirect('https://sandbox.paystation.com.bd/checkout/abc');
 
     $payment = Payment::query()->sole();
 
@@ -64,16 +61,17 @@ test('paying opens an SSLCommerz session and redirects to the gateway', function
         ->and($payment->amount)->toBe(5000)
         ->and($payment->payable->is($membership))->toBeTrue();
 
-    Http::assertSent(fn (Request $request): bool => $request['tran_id'] === $payment->tran_id
-        && (int) $request['total_amount'] === 5000
-        && $request['ipn_url'] === route('payments.sslcommerz.ipn'));
+    Http::assertSent(fn (Request $request): bool => $request['invoice_number'] === $payment->tran_id
+        && $request['merchantId'] === 'test-merchant'
+        && (int) $request['payment_amount'] === 5000
+        && $request['callback_url'] === route('payments.paystation.callback'));
 });
 
 test('a gateway error sends the member back with a message', function () {
     $membership = Membership::factory()->create();
 
     Http::fake([
-        'sandbox.sslcommerz.com/gwprocess/*' => Http::response(['status' => 'FAILED', 'failedreason' => 'Store Credential Error']),
+        'sandbox.paystation.com.bd/initiate-payment' => Http::response(['status_code' => '1002', 'status' => 'failed', 'message' => 'Invalid merchant']),
     ]);
 
     $this->actingAs($membership->user)

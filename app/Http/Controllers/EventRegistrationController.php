@@ -7,7 +7,7 @@ use App\Exceptions\PaymentGatewayException;
 use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Services\EventRegistrar;
-use App\Services\SslCommerzGateway;
+use App\Services\PayStationGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -15,7 +15,7 @@ class EventRegistrationController extends Controller
 {
     public function __construct(
         private readonly EventRegistrar $registrar,
-        private readonly SslCommerzGateway $gateway,
+        private readonly PayStationGateway $gateway,
     ) {}
 
     public function store(Request $request, Event $event): RedirectResponse
@@ -34,7 +34,9 @@ class EventRegistrationController extends Controller
             return $this->sendToGateway($request, $registration);
         }
 
-        return to_route('events.show', $event)->with('status', "You're registered — we've emailed your confirmation.");
+        return to_route('events.show', $event)->with('status', $registration->isAwaitingVerification()
+            ? "You're registered. Your seat will be confirmed once the committee verifies your membership."
+            : "You're registered — we've emailed your confirmation.");
     }
 
     public function pay(Request $request, Event $event): RedirectResponse
@@ -74,7 +76,7 @@ class EventRegistrationController extends Controller
     private function sendToGateway(Request $request, EventRegistration $registration): RedirectResponse
     {
         try {
-            return redirect()->away($this->gateway->initiate($registration->load('event'), $request->user()));
+            return redirect()->away($this->gateway->initiate($registration->load('event', 'membership.plan'), $request->user()));
         } catch (PaymentGatewayException) {
             return to_route('events.show', $registration->event)
                 ->with('error', 'Your seat is held, but we could not start the payment. Please try "Complete payment" again in a few minutes.');

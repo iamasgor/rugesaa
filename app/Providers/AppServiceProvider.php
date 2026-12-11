@@ -2,11 +2,14 @@
 
 namespace App\Providers;
 
+use App\Contracts\SmsSender;
 use App\Models\Donation;
 use App\Models\EventRegistration;
 use App\Models\Membership;
 use App\Models\User;
-use App\Services\SslCommerzGateway;
+use App\Services\PayStationGateway;
+use App\Services\Sms\ApiNetSmsSender;
+use App\Services\Sms\LogSmsSender;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -25,11 +28,25 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(SslCommerzGateway::class, fn (): SslCommerzGateway => new SslCommerzGateway(
-            storeId: config('services.sslcommerz.store_id'),
-            storePassword: config('services.sslcommerz.store_password'),
-            sandbox: (bool) config('services.sslcommerz.sandbox'),
+        $this->app->singleton(PayStationGateway::class, fn (): PayStationGateway => new PayStationGateway(
+            merchantId: config('services.paystation.merchant_id'),
+            password: config('services.paystation.password'),
+            sandbox: (bool) config('services.paystation.sandbox'),
+            payWithCharge: (bool) config('services.paystation.pay_with_charge'),
+            sandboxUrl: (string) config('services.paystation.sandbox_url'),
+            liveUrl: (string) config('services.paystation.live_url'),
         ));
+
+        $this->app->bind(SmsSender::class, function (): SmsSender {
+            /** @var array{enabled: bool, url: string, user_id: string|null, user_password: string|null, campaign_type: string|null, route_id: string|null, sender: string|null, ca_bundle: string|null} $config */
+            $config = config('services.sms');
+
+            if (! $config['enabled'] || blank($config['user_id']) || blank($config['user_password'])) {
+                return new LogSmsSender;
+            }
+
+            return new ApiNetSmsSender([...$config, 'user_id' => (string) $config['user_id'], 'user_password' => (string) $config['user_password']]);
+        });
     }
 
     /**

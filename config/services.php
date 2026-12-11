@@ -35,10 +35,27 @@ return [
         ],
     ],
 
-    'sslcommerz' => [
-        'store_id' => env('SSLCOMMERZ_STORE_ID'),
-        'store_password' => env('SSLCOMMERZ_STORE_PASSWORD'),
-        'sandbox' => env('SSLCOMMERZ_SANDBOX', true),
+    // PayStation payment gateway (same account as the association's DMS): https://paystation.com.bd/documentation
+    'paystation' => [
+        'sandbox' => (bool) env('PAYSTATION_SANDBOX', true),
+        'merchant_id' => env('PAYSTATION_MERCHANT_ID'),
+        'password' => env('PAYSTATION_PASSWORD'),
+        'sandbox_url' => env('PAYSTATION_SANDBOX_URL', 'https://sandbox.paystation.com.bd'),
+        'live_url' => env('PAYSTATION_LIVE_URL', 'https://api.paystation.com.bd'),
+        // true: the customer pays the gateway charge; false: the association pays it.
+        'pay_with_charge' => (bool) env('PAYSTATION_PAY_WITH_CHARGE', false),
+    ],
+
+    // ApiNet SMS gateway (same account as the association's DMS). Without credentials, SMS are only logged.
+    'sms' => [
+        'enabled' => (bool) env('SMS_ENABLED', false),
+        'url' => env('SMS_API_URL', 'https://sms.apinet.club/sendSms'),
+        'user_id' => env('SMS_USER_ID'),
+        'user_password' => env('SMS_USER_PASSWORD'),
+        'campaign_type' => env('SMS_CAMPAIGN_TYPE', 'T'),
+        'route_id' => env('SMS_ROUTE_ID', 'RT_Mask'),
+        'sender' => env('SMS_SENDER', 'RUGESAA'),
+        'ca_bundle' => env('SMS_CA_BUNDLE'),
     ],
 
 ];

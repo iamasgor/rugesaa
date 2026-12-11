@@ -25,6 +25,12 @@ class MembershipPlanForm
                     ->unique(ignoreRecord: true)
                     ->disabledOn('edit')
                     ->dehydrated(fn (string $operation): bool => $operation === 'create'),
+                TextInput::make('code')
+                    ->label('Member ID code')
+                    ->helperText('Starts the member ID, e.g. LM gives LM2012001.')
+                    ->maxLength(4)
+                    ->alpha()
+                    ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? Str::upper($state) : null),
                 TextInput::make('description')
                     ->maxLength(255)
                     ->columnSpanFull(),
@@ -54,6 +60,9 @@ class MembershipPlanForm
                 Toggle::make('is_active')
                     ->label('Open for new registrations')
                     ->default(true),
+                Toggle::make('is_renewal')
+                    ->label('Renewal only')
+                    ->helperText('Offered to existing members renewing in the portal, not on the registration form.'),
             ]);
     }
 }

@@ -2,21 +2,34 @@
 
 namespace App\Http\Requests;
 
+use App\Actions\RegisterMember;
+use App\Enums\Degree;
 use App\Enums\DonationFund;
+use App\Enums\DonationPaymentMethod;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreDonationRequest extends FormRequest
 {
-    /**
-     * Preset gift amounts in BDT, shown as quick picks on the donation form.
-     */
-    public const array PRESET_AMOUNTS = [1000, 5000, 10000, 25000];
-
     public const int MINIMUM_AMOUNT = 10;
 
-    public const int MAXIMUM_AMOUNT = 500000;
+    public const int MAXIMUM_AMOUNT = 10000000;
+
+    /**
+     * Degrees a donor can choose, in form order.
+     *
+     * @return array<string, string>
+     */
+    public static function degreeOptions(): array
+    {
+        return [
+            Degree::BscHons->value => 'Honours',
+            Degree::Ms->value => 'Masters',
+            Degree::MPhil->value => 'MPhil (Master of Philosophy)',
+            Degree::Phd->value => 'PhD (Doctor of Philosophy)',
+        ];
+    }
 
     public function authorize(): bool
     {
@@ -24,17 +37,31 @@ class StoreDonationRequest extends FormRequest
     }
 
     /**
+     * Bank details and the slip are optional; a transaction ID is required for every method but
+     * Online Payment, where PayStation provides it.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
+        $online = DonationPaymentMethod::Online->value;
+
         return [
             'fund' => ['required', Rule::enum(DonationFund::class)],
-            'amount' => ['required', Rule::in([...array_map('strval', self::PRESET_AMOUNTS), 'other'])],
-            'other_amount' => ['required_if:amount,other', 'nullable', 'integer', 'min:'.self::MINIMUM_AMOUNT, 'max:'.self::MAXIMUM_AMOUNT],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'phone' => ['required', 'string', 'max:32'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9\s\-]{8,20}$/'],
+            'degree' => ['required', Rule::in(array_keys(self::degreeOptions()))],
+            'passing_year' => ['required', 'integer', 'between:'.RegisterMember::FIRST_PASSING_YEAR.','.now()->year],
+            'amount' => ['required', 'integer', 'min:'.self::MINIMUM_AMOUNT, 'max:'.self::MAXIMUM_AMOUNT],
+            'payment_method' => ['required', Rule::enum(DonationPaymentMethod::class)],
+            'bank_name' => ['nullable', 'string', 'max:255'],
+            'bank_account_number' => ['nullable', 'string', 'max:60'],
+            'bank_branch_name' => ['nullable', 'string', 'max:255'],
+            'payment_date' => ['nullable', 'date', 'before_or_equal:today'],
+            'payment_slip' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'transaction_id' => ['required_unless:payment_method,'.$online, 'nullable', 'string', 'max:100'],
+            'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }
 
@@ -44,17 +71,15 @@ class StoreDonationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'other_amount.required_if' => 'Enter the amount you would like to give.',
+            'fund.required' => 'Please choose a donation campaign.',
+            'phone.regex' => 'Enter a valid phone number, for example 01712345678.',
+            'transaction_id.required_unless' => 'Enter the transaction ID of your bank payment.',
+            'payment_slip.mimes' => 'Upload the slip as JPG, JPEG, PNG, WEBP or PDF.',
         ];
     }
 
-    /**
-     * The chosen gift in whole BDT: a preset, or the amount typed under "Other".
-     */
-    public function donationAmount(): int
+    public function paymentMethod(): DonationPaymentMethod
     {
-        return $this->input('amount') === 'other'
-            ? $this->integer('other_amount')
-            : $this->integer('amount');
+        return DonationPaymentMethod::from((string) $this->input('payment_method'));
     }
 }

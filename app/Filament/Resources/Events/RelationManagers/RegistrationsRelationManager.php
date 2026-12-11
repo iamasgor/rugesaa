@@ -54,7 +54,7 @@ class RegistrationsRelationManager extends RelationManager
                     ->icon(Heroicon::OutlinedXCircle)
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->modalDescription('Frees the seats. Refund any payment separately through SSLCommerz.')
+                    ->modalDescription('Frees the seats. Refund any payment separately through PayStation.')
                     ->visible(fn (EventRegistration $record): bool => $record->status !== EventRegistrationStatus::Cancelled)
                     ->action(function (EventRegistration $record): void {
                         $record->cancel();

@@ -73,7 +73,7 @@ test('an admin enters a member who can then sign in with the given password', fu
 
     auth()->logout();
 
-    $this->post(route('login'), ['email' => 'rahima@example.com', 'password' => 'secret-Pass-123']);
+    $this->post(route('login'), ['login' => $member->member_no, 'password' => 'secret-Pass-123']);
 
     $this->assertAuthenticatedAs($member);
 });

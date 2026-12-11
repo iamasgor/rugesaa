@@ -14,16 +14,18 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $name
  * @property string $slug
+ * @property string|null $code
  * @property string|null $description
  * @property list<string>|null $benefits
  * @property int $price
  * @property int|null $duration_months
  * @property bool $is_active
+ * @property bool $is_renewal
  * @property int $sort_order
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'slug', 'description', 'benefits', 'price', 'duration_months', 'is_active', 'sort_order'])]
+#[Fillable(['name', 'slug', 'code', 'description', 'benefits', 'price', 'duration_months', 'is_active', 'is_renewal', 'sort_order'])]
 class MembershipPlan extends Model
 {
     /** @use HasFactory<MembershipPlanFactory> */
@@ -39,6 +41,7 @@ class MembershipPlan extends Model
             'price' => 'integer',
             'duration_months' => 'integer',
             'is_active' => 'boolean',
+            'is_renewal' => 'boolean',
             'sort_order' => 'integer',
         ];
     }
@@ -57,6 +60,26 @@ class MembershipPlan extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true)->orderBy('sort_order');
+    }
+
+    /**
+     * Plans a new member can join on; renewal-only plans are left out.
+     *
+     * @param  Builder<MembershipPlan>  $query
+     */
+    public function scopeForJoining(Builder $query): void
+    {
+        $query->active()->where('is_renewal', false);
+    }
+
+    /**
+     * Plans a verified member can renew on: the renewal plans, plus an upgrade to a lifetime plan.
+     *
+     * @param  Builder<MembershipPlan>  $query
+     */
+    public function scopeForRenewal(Builder $query): void
+    {
+        $query->active()->where(fn (Builder $query) => $query->where('is_renewal', true)->orWhereNull('duration_months'));
     }
 
     public function isFree(): bool
