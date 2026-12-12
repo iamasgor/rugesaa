@@ -15,8 +15,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Registers a new alumni member from the public membership form. No password is chosen here:
- * once the committee verifies the member, they get a member number and password by email and SMS.
+ * Registers a new alumni member from the public membership form. No password is chosen here: once
+ * the membership is paid (or straight away, for a free plan), the member ID and password are sent by SMS.
  */
 class RegisterMember
 {
@@ -75,7 +75,7 @@ class RegisterMember
         $photo = $validated['photo'] ?? null;
         $photoPath = $photo instanceof UploadedFile ? $photo->store('profile-photos', 'public') : null;
 
-        return DB::transaction(function () use ($validated, $plan, $photoPath): User {
+        $user = DB::transaction(function () use ($validated, $plan, $photoPath): User {
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => filled($validated['email'] ?? null) ? Str::lower($validated['email']) : null,
@@ -96,10 +96,17 @@ class RegisterMember
             $user->memberships()->create([
                 'membership_plan_id' => $plan->id,
                 'amount' => $plan->price,
-                'status' => $plan->isFree() ? MembershipStatus::PendingVerification : MembershipStatus::PendingPayment,
+                'status' => MembershipStatus::PendingPayment,
             ]);
 
             return $user;
         });
+
+        // A free plan has nothing to pay, so it is active at once.
+        if ($plan->isFree()) {
+            $user->memberships()->sole()->activateNew();
+        }
+
+        return $user;
     }
 }

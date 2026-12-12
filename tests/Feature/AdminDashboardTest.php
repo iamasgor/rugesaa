@@ -6,7 +6,6 @@ use App\Filament\Widgets\LatestTransactions;
 use App\Filament\Widgets\RevenueChart;
 use App\Filament\Widgets\SalesByCategoryChart;
 use App\Filament\Widgets\SalesOverview;
-use App\Filament\Widgets\VerificationQueue;
 use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Models\MemberProfile;
@@ -33,7 +32,7 @@ test('the dashboard shows the sales overview with real data', function () {
     Livewire::test(SalesOverview::class)
         ->assertSee("Today's sales")
         ->assertSee('BDT 5,000')
-        ->assertSee('1 unpaid checkouts');
+        ->assertSeeInOrder(['Unpaid checkouts', '1']);
 });
 
 test('the sales charts split revenue into memberships and events', function (string $filter) {
@@ -47,13 +46,12 @@ test('the sales charts split revenue into memberships and events', function (str
     Livewire::test(SalesByCategoryChart::class)->assertOk();
 })->with(['week', 'month', 'year']);
 
-test('latest transactions and the verification queue list pending work', function () {
+test('latest transactions list recent payments', function () {
     $pending = Membership::factory()->pendingVerification()->create();
     MemberProfile::factory()->for($pending->user)->create();
     $payment = Payment::factory()->forPayable($pending)->paid()->create();
 
     Livewire::test(LatestTransactions::class)->assertCanSeeTableRecords([$payment]);
-    Livewire::test(VerificationQueue::class)->assertCanSeeTableRecords([$pending]);
 });
 
 test('event inventory counts each registrant and their guests as sold seats', function () {

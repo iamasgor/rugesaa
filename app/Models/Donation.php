@@ -182,6 +182,11 @@ class Donation extends Model implements Payable
         return 'Donation';
     }
 
+    public function paymentInvoicePrefix(): string
+    {
+        return 'DON';
+    }
+
     public function paymentReturnUrl(): string
     {
         return route('donate');

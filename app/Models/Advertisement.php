@@ -156,6 +156,11 @@ class Advertisement extends Model implements Payable
         return 'Advertisement';
     }
 
+    public function paymentInvoicePrefix(): string
+    {
+        return 'ADV';
+    }
+
     public function paymentReturnUrl(): string
     {
         return route('advertise');

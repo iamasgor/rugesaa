@@ -3,7 +3,6 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Resources\Events\EventResource;
-use App\Filament\Resources\Memberships\MembershipResource;
 use App\Filament\Resources\Posts\PostResource;
 use Filament\Actions\Action;
 use Filament\Pages\Dashboard as BaseDashboard;
@@ -38,11 +37,6 @@ class Dashboard extends BaseDashboard
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('reviewMemberships')
-                ->label('Review memberships')
-                ->icon(Heroicon::OutlinedClipboardDocumentCheck)
-                ->color('gray')
-                ->url(MembershipResource::getUrl('index')),
             Action::make('newPost')
                 ->label('New post')
                 ->icon(Heroicon::OutlinedPencilSquare)

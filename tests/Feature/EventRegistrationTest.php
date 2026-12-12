@@ -54,7 +54,7 @@ test('a member registering for a free event is confirmed and emailed', function 
 test('a paid registration holds the seat and sends the member to the gateway with the right amount', function () {
     fakeGatewaySession();
     $member = eventMember();
-    $event = Event::factory()->paid(memberFee: 1500, guestFee: 1000, maxGuests: 2)->create();
+    $event = Event::factory()->paid(memberFee: 1500, guestFee: 1000, maxGuests: 2)->create(['type' => EventType::Reunion]);
 
     $this->actingAs($member)
         ->post(route('events.register', $event), ['guests' => 2])
@@ -66,7 +66,8 @@ test('a paid registration holds the seat and sends the member to the gateway wit
     expect($registration->status)->toBe(EventRegistrationStatus::PendingPayment)
         ->and($registration->amount)->toBe(3500)
         ->and($payment->amount)->toBe(3500)
-        ->and($payment->payable->is($registration))->toBeTrue();
+        ->and($payment->payable->is($registration))->toBeTrue()
+        ->and($payment->tran_id)->toStartWith('REU');
 
     Notification::assertNothingSent();
 });

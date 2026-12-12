@@ -44,7 +44,7 @@ class PayStationGateway
         $payment = new Payment([
             'amount' => $payable->paymentAmount(),
             'currency' => 'BDT',
-            'tran_id' => 'RUG'.now()->format('ymdHis').Str::upper(Str::random(5)),
+            'tran_id' => $payable->paymentInvoicePrefix().now()->format('ymdHis').Str::upper(Str::random(5)),
             'status' => PaymentStatus::Pending,
         ]);
         $payment->user()->associate($user);

@@ -61,7 +61,7 @@ test('registration page shows the membership categories and form like the associ
 test('a new member registers without a password and is sent straight to payment', function () {
     Storage::fake('public');
     fakeRegistrationGateway();
-    $plan = MembershipPlan::factory()->create(['price' => 1500]);
+    $plan = MembershipPlan::factory()->create(['price' => 1500, 'code' => 'GM']);
 
     $this->post(route('register.store'), registrationData($plan, ['photo' => UploadedFile::fake()->image('me.jpg')]))
         ->assertRedirect('https://sandbox.paystation.com.bd/checkout/xyz');
@@ -81,6 +81,10 @@ test('a new member registers without a password and is sent straight to payment'
         ->and($user->profile->sector)->toBeNull();
 
     Storage::disk('public')->assertExists($user->profile->photo_path);
+
+    Http::assertSent(fn ($request): bool => str_ends_with($request->url(), '/initiate-payment')
+        && $request['reference'] === 'Membership #'.$membership->id
+        && str_starts_with($request['invoice_number'], 'MEM'));
 });
 
 test('email is optional', function () {
@@ -189,4 +193,19 @@ test('the first member of a category and passing year gets serial 001', function
     $membership->approve(User::factory()->create(['is_admin' => true]));
 
     expect($membership->user->fresh()->member_no)->toBe('YM2020001');
+});
+
+test('a free membership is active straight away and the login details are sent', function () {
+    Notification::fake();
+    $plan = MembershipPlan::factory()->free()->create(['code' => 'SA']);
+
+    $this->post(route('register.store'), registrationData($plan))->assertRedirect();
+
+    $user = User::query()->where('email', 'nusrat@example.com')->sole();
+
+    expect($user->latestMembership->status)->toBe(MembershipStatus::Active)
+        ->and($user->member_no)->toBe('SA2002001')
+        ->and(Payment::query()->exists())->toBeFalse();
+
+    Notification::assertSentTo($user, MemberLoginDetails::class);
 });

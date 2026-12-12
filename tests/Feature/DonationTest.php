@@ -111,7 +111,8 @@ test('an online donation is sent to PayStation without needing a transaction ID 
 
     Http::assertSent(fn (Request $request): bool => $request['cust_phone'] === '01711111111'
         && (int) $request['payment_amount'] === 5000
-        && str_starts_with($request['reference'], 'Donation'));
+        && str_starts_with($request['reference'], 'Donation')
+        && str_starts_with($request['invoice_number'], 'DON'));
 });
 
 test('a signed-in member gets their details prefilled and the gift is linked to their account', function () {

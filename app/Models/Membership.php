@@ -151,6 +151,11 @@ class Membership extends Model implements Payable
         return 'Membership';
     }
 
+    public function paymentInvoicePrefix(): string
+    {
+        return 'MEM';
+    }
+
     /**
      * Renewing members return to the portal; new members, who registered without logging in,
      * return to the signed status page of their application, which shows their member ID.
@@ -185,6 +190,14 @@ class Membership extends Model implements Payable
             return;
         }
 
+        $this->activateNew();
+    }
+
+    /**
+     * Start a new member's membership today and send their login details; no committee check is needed.
+     */
+    public function activateNew(): void
+    {
         $this->activate(startsAt: now(), verifiedBy: null);
     }
 

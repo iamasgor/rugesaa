@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Contracts\Payable;
 use App\Enums\EventRegistrationStatus;
+use App\Enums\EventType;
 use App\Notifications\EventRegistrationConfirmed;
 use Database\Factories\EventRegistrationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -172,6 +173,14 @@ class EventRegistration extends Model implements Payable
     public function paymentCategory(): string
     {
         return 'Event';
+    }
+
+    /**
+     * REU for a reunion, EVT for any other event.
+     */
+    public function paymentInvoicePrefix(): string
+    {
+        return $this->event->type === EventType::Reunion ? 'REU' : 'EVT';
     }
 
     /**

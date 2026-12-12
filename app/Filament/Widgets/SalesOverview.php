@@ -4,7 +4,6 @@ namespace App\Filament\Widgets;
 
 use App\Enums\MembershipStatus;
 use App\Enums\PaymentStatus;
-use App\Filament\Resources\Memberships\MembershipResource;
 use App\Filament\Resources\Payments\PaymentResource;
 use App\Models\Membership;
 use App\Models\Payment;
@@ -71,14 +70,13 @@ class SalesOverview extends StatsOverviewWidget
 
     private function pendingOrders(): Stat
     {
-        $awaitingVerification = Membership::query()->where('status', MembershipStatus::PendingVerification)->count();
         $unpaidCheckouts = Payment::query()->where('status', PaymentStatus::Pending)->count();
 
-        return Stat::make('Awaiting verification', number_format($awaitingVerification))
-            ->description(number_format($unpaidCheckouts).' unpaid checkouts')
+        return Stat::make('Unpaid checkouts', number_format($unpaidCheckouts))
+            ->description('Started at PayStation, not paid yet')
             ->descriptionIcon(Heroicon::OutlinedClock)
-            ->color($awaitingVerification > 0 ? 'warning' : 'gray')
-            ->url(MembershipResource::getUrl('index'));
+            ->color($unpaidCheckouts > 0 ? 'warning' : 'gray')
+            ->url(PaymentResource::getUrl('index'));
     }
 
     private function activeMembers(): Stat

@@ -25,6 +25,11 @@ interface Payable
     public function paymentCategory(): string;
 
     /**
+     * The three-letter start of the invoice number, e.g. "MEM" for MEM2612131030AB12C.
+     */
+    public function paymentInvoicePrefix(): string;
+
+    /**
      * Where the member lands after the gateway sends them back.
      */
     public function paymentReturnUrl(): string;

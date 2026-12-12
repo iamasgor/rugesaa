@@ -1,12 +1,10 @@
 <?php
 
-use App\Enums\MembershipStatus;
 use App\Filament\Resources\ContactMessages\Pages\ViewContactMessage;
 use App\Filament\Resources\Events\Pages\CreateEvent;
 use App\Filament\Resources\Events\Pages\EditEvent;
 use App\Filament\Resources\Events\RelationManagers\RegistrationsRelationManager;
 use App\Filament\Resources\MembershipPlans\Pages\EditMembershipPlan;
-use App\Filament\Resources\Memberships\Pages\ViewMembership;
 use App\Filament\Resources\Posts\Pages\CreatePost;
 use App\Models\ContactMessage;
 use App\Models\Event;
@@ -46,24 +44,6 @@ test('an admin can change a plan price', function () {
     expect($plan->fresh()->price)->toBe(6000);
 });
 
-test('an admin approves a verified yearly membership for twelve months', function () {
-    $admin = User::factory()->admin()->create();
-    $plan = MembershipPlan::factory()->create(['duration_months' => 12]);
-    $membership = Membership::factory()->pendingVerification()->for($plan, 'plan')->create();
-    MemberProfile::factory()->for($membership->user)->create();
-
-    $this->actingAs($admin);
-
-    Livewire::test(ViewMembership::class, ['record' => $membership->getRouteKey()])
-        ->callAction('approve');
-
-    $membership->refresh();
-
-    expect($membership->status)->toBe(MembershipStatus::Active)
-        ->and($membership->verified_by)->toBe($admin->id)
-        ->and($membership->expires_at->toDateString())->toBe(now()->addMonths(12)->toDateString());
-});
-
 test('a life membership never expires once approved', function () {
     $admin = User::factory()->admin()->create();
     $membership = Membership::factory()->pendingVerification()->for(MembershipPlan::factory()->lifetime(), 'plan')->create();
@@ -71,19 +51,6 @@ test('a life membership never expires once approved', function () {
     $membership->approve($admin);
 
     expect($membership->fresh()->expires_at)->toBeNull();
-});
-
-test('an admin rejects a membership with a reason', function () {
-    $this->actingAs(User::factory()->admin()->create());
-    $membership = Membership::factory()->pendingVerification()->create();
-    MemberProfile::factory()->for($membership->user)->create();
-
-    Livewire::test(ViewMembership::class, ['record' => $membership->getRouteKey()])
-        ->callAction('reject', ['reason' => 'Student ID not found in department records']);
-
-    expect($membership->fresh())
-        ->status->toBe(MembershipStatus::Rejected)
-        ->rejection_reason->toBe('Student ID not found in department records');
 });
 
 test('opening a contact message in the admin panel marks it read', function () {
@@ -106,7 +73,6 @@ test('every admin list page loads', function (string $path) {
         ->assertOk();
 })->with([
     'membership-plans',
-    'memberships',
     'payments',
     'committee-members',
     'governance-documents',
