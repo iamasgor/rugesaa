@@ -2,29 +2,36 @@
 
 namespace App\Filament\Resources\Members\Schemas;
 
+use App\Actions\RegisterMember;
 use App\Enums\Degree;
 use App\Enums\Sector;
 use App\Enums\Specialization;
+use App\Models\MemberProfile;
 use App\Models\MembershipPlan;
-use Filament\Forms\Components\DatePicker;
+use App\Models\User;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Database\Eloquent\Collection;
 
 class MemberForm
 {
     public static function configure(Schema $schema): Schema
     {
+        if ($schema->getOperation() === 'create') {
+            return self::configureCreate($schema);
+        }
+
         return $schema
             ->columns(2)
             ->components([
                 Section::make('Account')
-                    ->description('The member logs in with their member ID (issued when the membership is activated). Leave the password empty to send one by SMS and email.')
+                    ->description('The member logs in with their member ID, issued when the membership is activated.')
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
@@ -36,25 +43,11 @@ class MemberForm
                             ->label('Member ID')
                             ->disabled()
                             ->dehydrated(false)
-                            ->placeholder('Issued when the membership is activated')
-                            ->visibleOn('edit'),
+                            ->placeholder('Issued when the membership is activated'),
                         TextInput::make('email')
                             ->email()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
-                        TextInput::make('password')
-                            ->password()
-                            ->revealable()
-                            ->rule(Password::default())
-                            ->confirmed()
-                            ->visibleOn('create'),
-                        TextInput::make('password_confirmation')
-                            ->label('Confirm password')
-                            ->password()
-                            ->revealable()
-                            ->requiredWith('password')
-                            ->dehydrated(false)
-                            ->visibleOn('create'),
                     ]),
 
                 Section::make('Profile')
@@ -113,20 +106,111 @@ class MemberForm
                             ->default(true),
                     ]),
 
-                Section::make('Membership')
-                    ->description('Activated immediately, since the committee has already verified this member. Leave the plan empty to only create the account.')
+            ]);
+    }
+
+    /**
+     * The same fields, labels and choices as the public membership registration form.
+     * The member gets their member ID and password by SMS and email once it is created.
+     */
+    private static function configureCreate(Schema $schema): Schema
+    {
+        return $schema
+            ->columns(2)
+            ->components([
+                Section::make('Membership Registration')
+                    ->description('Select the membership category that applies to the member. It is activated immediately, and the member ID and password are sent by SMS and email.')
+                    ->columnSpanFull()
+                    ->schema([
+                        Radio::make('membership_plan_id')
+                            ->hiddenLabel()
+                            ->options(fn (): array => self::registrationPlans()
+                                ->mapWithKeys(fn (MembershipPlan $plan): array => [$plan->id => $plan->name.' — BDT '.number_format($plan->price)])
+                                ->all())
+                            ->descriptions(fn (): array => self::registrationPlans()
+                                ->filter(fn (MembershipPlan $plan): bool => filled($plan->description))
+                                ->mapWithKeys(fn (MembershipPlan $plan): array => [$plan->id => (string) $plan->description])
+                                ->all())
+                            ->columns(2)
+                            ->required()
+                            ->validationMessages(['required' => 'Please select a membership category.']),
+                    ]),
+
+                Section::make('Personal Information')
                     ->columns(2)
                     ->columnSpanFull()
-                    ->visibleOn('create')
                     ->schema([
-                        Select::make('membership_plan_id')
-                            ->label('Plan')
-                            ->options(fn (): array => MembershipPlan::query()->active()->pluck('name', 'id')->all()),
-                        DatePicker::make('membership_starts_at')
-                            ->label('Membership starts')
-                            ->default(now())
-                            ->required(fn ($get): bool => filled($get('membership_plan_id'))),
+                        TextInput::make('name')
+                            ->label('Full Name')
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('email')
+                            ->label('Email Address')
+                            ->email()
+                            ->maxLength(255)
+                            ->unique(User::class, 'email')
+                            ->validationMessages(['unique' => 'This email is already registered.']),
+                        TextInput::make('phone')
+                            ->label('Mobile Number')
+                            ->helperText('(Please Provide Your WhatsApp Number, If Available)')
+                            ->tel()
+                            ->placeholder('01XXXXXXXXX')
+                            ->required()
+                            ->maxLength(32)
+                            ->regex('/^\+?[0-9\s\-]{8,20}$/')
+                            ->unique(MemberProfile::class, 'phone')
+                            ->validationMessages([
+                                'regex' => 'Enter a valid mobile number, for example 01712345678.',
+                                'unique' => 'This mobile number is already registered.',
+                            ])
+                            ->columnSpanFull(),
+                        Textarea::make('address')
+                            ->label('Current / Permanent Address')
+                            ->maxLength(500)
+                            ->rows(3)
+                            ->columnSpanFull(),
+                        FileUpload::make('photo_path')
+                            ->label('Profile Photo')
+                            ->helperText('(Maximum file size: 2 MB. Supported formats: JPG, JPEG, PNG and WEBP.)')
+                            ->image()
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->disk('public')
+                            ->directory('profile-photos')
+                            ->maxSize(2048),
+                    ]),
+
+                Section::make('Academic & Professional Details')
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->schema([
+                        Select::make('degree')
+                            ->label('Degree Earned')
+                            ->placeholder('Select Your Degree')
+                            ->options(RegisterMember::degreeOptions())
+                            ->required(),
+                        Select::make('passing_year')
+                            ->label('Passing Year')
+                            ->helperText('(As Mentioned on Your Certificate)')
+                            ->placeholder('Select Passing Year')
+                            ->options(collect(RegisterMember::passingYears())->mapWithKeys(fn (int $year): array => [$year => (string) $year])->all())
+                            ->required(),
+                        TextInput::make('position')
+                            ->label('Current Profession / Designation (Optional)')
+                            ->maxLength(255),
+                        TextInput::make('organization')
+                            ->label('Current Organization / Workplace')
+                            ->maxLength(255),
                     ]),
             ]);
+    }
+
+    /**
+     * The plans a new member can register with: open, and not a renewal.
+     *
+     * @return Collection<int, MembershipPlan>
+     */
+    private static function registrationPlans(): Collection
+    {
+        return MembershipPlan::query()->forJoining()->get();
     }
 }

@@ -27,8 +27,7 @@
             </nav>
             <nav aria-label="Members" class="flex flex-col gap-2.5 text-[15px]">
                 <span class="font-mono text-xs tracking-widest text-amber uppercase">Members</span>
-                <a href="{{ route('register') }}" class="text-mist no-underline hover:text-amber">Register</a>
-                <a href="{{ route('membership') }}" class="text-mist no-underline hover:text-amber">Membership</a>
+                <a href="{{ route('register') }}" class="text-mist no-underline hover:text-amber">Membership</a>
                 <a href="{{ route('portal') }}" class="text-mist no-underline hover:text-amber">Members portal</a>
             </nav>
         </div>

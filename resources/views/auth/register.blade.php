@@ -4,16 +4,16 @@
     $defaultPrice = (int) $plans->firstWhere('id', $defaultPlanId)?->price;
 @endphp
 
-<x-layouts.site title="Membership Registration" active="register">
+<x-layouts.site title="Membership Registration" active="membership">
     <div class="mx-auto flex max-w-7xl flex-wrap items-start gap-x-16 gap-y-12 px-4 pt-14 pb-28 sm:px-8">
         <aside class="flex flex-[1_1_320px] flex-col gap-7">
             <nav aria-label="Breadcrumb" class="flex flex-wrap gap-2 font-mono text-[13px] tracking-wider text-muted">
                 <a href="{{ route('home') }}">Home</a><span aria-hidden="true">/</span><span>Membership Registration</span>
             </nav>
             <h1 class="text-[clamp(42px,4.6vw,64px)] leading-[0.98] font-extrabold tracking-tight">Join the alumni network</h1>
-            <p class="text-lg leading-relaxed text-body">Register and pay online. After the committee verifies your details, we'll send your member ID and password by SMS and email.</p>
+            <p class="text-lg leading-relaxed text-body">Register and pay online. As soon as your payment succeeds, we'll send your member ID and password by SMS.</p>
             <ol class="flex flex-col border-l-2 border-line">
-                @foreach ([['Fill in the form', 'About three minutes.'], ['Pay the membership fee', 'bKash, Nagad, Rocket, Upay or card through PayStation.'], ['Get verified', 'The committee checks your details and sends your member ID and password.']] as $index => [$step, $detail])
+                @foreach ([['Fill in the form', 'About three minutes.'], ['Pay the membership fee', 'bKash, Nagad, Rocket, Upay or card through PayStation.'], ['Get your member ID', 'Your member ID and password arrive by SMS right after payment.']] as $index => [$step, $detail])
                     <li class="relative flex flex-col gap-1 pl-6 {{ $loop->last ? '' : 'pb-5.5' }}">
                         <span aria-hidden="true" class="absolute top-0.5 -left-[9px] size-4 rounded-full border-2 border-forest {{ $index === 0 ? 'bg-amber' : 'bg-paper' }}"></span>
                         <span class="text-base font-bold">{{ $step }}</span>

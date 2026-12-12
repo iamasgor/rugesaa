@@ -94,7 +94,7 @@ test('a new member pays the membership and registration fees in one payment', fu
         ->and(Payment::query()->sole()->amount)->toBe(6500);
 });
 
-test('the payment sends the membership to verification and holds the seat until then', function () {
+test('the payment activates the membership and confirms the seat straight away', function () {
     fakeSignupGateway('6500.00');
     $plan = MembershipPlan::factory()->create(['price' => 1500]);
     $event = Event::factory()->paid(memberFee: 3000, guestFee: 2000, maxGuests: 2)->create();
@@ -104,11 +104,12 @@ test('the payment sends the membership to verification and holds the seat until 
 
     $registration = EventRegistration::query()->sole();
 
-    expect($registration->membership->status)->toBe(MembershipStatus::PendingVerification)
-        ->and($registration->status)->toBe(EventRegistrationStatus::AwaitingVerification)
+    expect($registration->membership->status)->toBe(MembershipStatus::Active)
+        ->and($registration->status)->toBe(EventRegistrationStatus::Confirmed)
+        ->and($registration->user->fresh()->member_no)->not->toBeNull()
         ->and($event->seatsTaken())->toBe(2);
 
-    Notification::assertNotSentTo($registration->user, EventRegistrationConfirmed::class);
+    Notification::assertSentTo($registration->user, EventRegistrationConfirmed::class);
 });
 
 test('approving the membership confirms the registration', function () {

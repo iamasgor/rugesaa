@@ -3,7 +3,6 @@
 use App\Models\CommitteeMember;
 use App\Models\GovernanceDocument;
 use App\Models\MembershipPlan;
-use App\Models\User;
 
 test('the home page shows current paid plan prices', function () {
     MembershipPlan::factory()->create(['name' => 'General member', 'price' => 5000, 'duration_months' => 12]);
@@ -61,30 +60,11 @@ test('configured social links appear on the contact page', function () {
     $this->get(route('contact'))->assertSee('https://facebook.com/rugesaa');
 });
 
-test('the membership page lists open plans with their prices and benefits', function () {
-    MembershipPlan::factory()->free()->create(['name' => 'Student associate', 'slug' => 'student', 'sort_order' => 1, 'benefits' => ['Webinars and field days']]);
-    MembershipPlan::factory()->create(['name' => 'General member', 'slug' => 'general', 'price' => 5000, 'duration_months' => 12, 'sort_order' => 2]);
-    MembershipPlan::factory()->lifetime()->create(['name' => 'Life member', 'slug' => 'life', 'price' => 10000, 'sort_order' => 3]);
-    MembershipPlan::factory()->inactive()->create(['name' => 'Closed plan']);
-
-    $this->get(route('membership'))
-        ->assertOk()
-        ->assertSeeInOrder(['Student associate', 'Free', 'General member', 'BDT 5,000', '/ year', 'Life member', 'BDT 10,000', 'once'])
-        ->assertSee('Webinars and field days')
-        ->assertSee(route('register', ['plan' => 'life']))
-        ->assertDontSee('Closed plan');
+test('the old membership page redirects to registration', function () {
+    $this->get('/membership')->assertRedirect(route('register'));
 });
 
-test('the membership page shows a login form to guests only', function () {
-    $this->get(route('membership'))->assertSee('aria-label="Portal login"', false);
-
-    $this->actingAs(User::factory()->create())
-        ->get(route('membership'))
-        ->assertDontSee('aria-label="Portal login"', false)
-        ->assertSee('Open the portal');
-});
-
-test('the registration form preselects the plan chosen on the membership page', function () {
+test('the registration form preselects the plan given in the link', function () {
     MembershipPlan::factory()->create(['slug' => 'general', 'name' => 'General member']);
     $life = MembershipPlan::factory()->lifetime()->create(['slug' => 'life', 'name' => 'Life member']);
 

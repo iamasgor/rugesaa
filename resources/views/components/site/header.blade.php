@@ -26,14 +26,6 @@
             'footer' => ['label' => 'All reunions & events', 'href' => route('events.index')],
         ],
         ['id' => 'gallery', 'label' => 'Memories', 'href' => route('gallery.index')],
-        [
-            'id' => 'membership',
-            'label' => 'Membership',
-            'children' => [
-                ['label' => 'New member', 'href' => route('membership')],
-                ['label' => 'Existing member', 'href' => route('portal')],
-            ],
-        ],
         ['id' => 'representatives', 'label' => 'Representatives', 'href' => route('representatives')],
         ['id' => 'news', 'label' => 'News', 'href' => route('news.index')],
         [
@@ -119,7 +111,7 @@
                        'font-medium text-body hover:text-forest' => $active !== $item['id'],
                    ])>{{ $item['label'] }}</a>
             @endforeach
-            <a href="{{ route('register') }}" @if ($active === 'register') aria-current="page" @endif class="ml-2.5 flex min-h-11 items-center rounded-xs bg-amber px-5 text-[15px] font-bold text-ink no-underline hover:bg-[#d0952c] hover:text-ink">Register</a>
+            <a href="{{ auth()->check() ? route('portal') : route('register') }}" @if ($active === 'membership') aria-current="page" @endif class="ml-2.5 flex min-h-11 items-center rounded-xs bg-amber px-5 text-[15px] font-bold text-ink no-underline hover:bg-[#d0952c] hover:text-ink">Membership</a>
         </nav>
     </div>
 </header>

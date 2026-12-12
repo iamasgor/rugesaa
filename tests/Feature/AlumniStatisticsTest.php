@@ -59,7 +59,7 @@ test('the home page shows the alumni statistics below the member benefits', func
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertSeeInOrder(['id="network-title"', 'Alumni Statistics', 'Passing Year-wise Alumni Registration Overview'], false)
+        ->assertSeeInOrder(['id="network-title"', 'Alumni Statistics', 'Year-wise Membership Overview'], false)
         ->assertSeeInOrder(['Total General Member', '2', 'Total Life Member', '1', 'Total Youth Member', '0'])
         ->assertSee('Life and General members by passing year')
         ->assertDontSee('Registered members by passing year')

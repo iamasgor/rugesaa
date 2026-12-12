@@ -14,7 +14,6 @@ use App\Http\Controllers\FundsOverviewController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MembershipCheckoutController;
-use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\MembershipRegistrationController;
 use App\Http\Controllers\MembershipRenewalController;
 use App\Http\Controllers\NewsController;
@@ -25,7 +24,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/about', AboutController::class)->name('about');
-Route::get('/membership', MembershipController::class)->name('membership');
+Route::permanentRedirect('/membership', '/register');
 Route::get('/representatives', BatchRepresentativeController::class)->name('representatives');
 Route::get('/alumni/{profile}', AlumniProfileController::class)->name('alumni.show');
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');

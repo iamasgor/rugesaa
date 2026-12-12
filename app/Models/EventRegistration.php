@@ -180,7 +180,7 @@ class EventRegistration extends Model implements Payable
      */
     public function paymentReturnUrl(): string
     {
-        return $this->membership !== null && $this->user->password === null
+        return $this->membership !== null
             ? $this->membership->paymentReturnUrl()
             : route('events.show', $this->event);
     }
@@ -188,13 +188,13 @@ class EventRegistration extends Model implements Payable
     public function paymentSuccessMessage(): string
     {
         return $this->isAwaitingVerification()
-            ? 'Payment received. Your seat is held, and your registration will be confirmed once the committee verifies your membership.'
+            ? 'Payment received. Your seat is held, and your registration will be confirmed once your membership is active.'
             : "Payment received. You're registered — we've emailed your confirmation.";
     }
 
     /**
      * Money was taken, so settle the seat even if the member cancelled while paying.
-     * A membership paid for in the same payment moves on to verification (or activates, for a renewal).
+     * A membership paid for in the same payment activates first, so the seat is confirmed straight away.
      */
     public function markAsPaid(Payment $payment): void
     {

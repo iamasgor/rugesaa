@@ -2,8 +2,6 @@
 
 use App\Enums\Degree;
 use App\Enums\MembershipStatus;
-use App\Enums\Sector;
-use App\Enums\Specialization;
 use App\Filament\Resources\Members\Pages\CreateMember;
 use App\Filament\Resources\Members\Pages\EditMember;
 use App\Filament\Resources\Members\Pages\ListMembers;
@@ -28,14 +26,12 @@ function memberFormData(array $overrides = []): array
     return array_merge([
         'name' => 'Rahima Khatun',
         'email' => 'rahima@example.com',
-        'password' => 'secret-Pass-123',
-        'password_confirmation' => 'secret-Pass-123',
-        'profile.phone' => '+8801712345678',
-        'profile.degree' => Degree::BscHons->value,
-        'profile.batch' => '2005-06',
-        'profile.student_id' => '0512345',
-        'profile.specialization' => Specialization::cases()[0]->value,
-        'profile.sector' => Sector::cases()[0]->value,
+        'phone' => '01712345678',
+        'address' => 'Kazla, Rajshahi',
+        'degree' => Degree::BscHons->value,
+        'passing_year' => '2006',
+        'position' => 'Lecturer',
+        'organization' => 'Rajshahi College',
     ], $overrides);
 }
 
@@ -48,15 +44,23 @@ test('the members list shows members but not admins', function () {
         ->assertCanNotSeeTableRecords([$this->admin]);
 });
 
-test('an admin enters a member who can then sign in with the given password', function () {
+test('the create form has the same fields as the public registration form', function () {
+    MembershipPlan::factory()->create(['name' => 'General member']);
+    MembershipPlan::factory()->create(['name' => 'Renewal plan', 'is_renewal' => true]);
+
+    Livewire::test(CreateMember::class)
+        ->assertSeeInOrder(['Membership Registration', 'General member', 'Personal Information', 'Full Name', 'Email Address', 'Mobile Number', 'Current / Permanent Address', 'Profile Photo', 'Academic &amp; Professional Details', 'Degree Earned', 'Passing Year', 'Current Profession / Designation (Optional)', 'Current Organization / Workplace'], false)
+        ->assertDontSee('Renewal plan')
+        ->assertDontSee('Confirm password');
+});
+
+test('an admin enters a member whose membership is activated and who gets login details', function () {
     Notification::fake();
+    $this->travelTo('2026-01-01 10:00');
     $plan = MembershipPlan::factory()->create(['duration_months' => 12]);
 
     Livewire::test(CreateMember::class)
-        ->fillForm(memberFormData([
-            'membership_plan_id' => $plan->id,
-            'membership_starts_at' => '2026-01-01',
-        ]))
+        ->fillForm(memberFormData(['membership_plan_id' => $plan->id]))
         ->call('create')
         ->assertHasNoFormErrors();
 
@@ -64,39 +68,25 @@ test('an admin enters a member who can then sign in with the given password', fu
 
     expect($member->hasVerifiedEmail())->toBeTrue()
         ->and($member->is_admin)->toBeFalse()
-        ->and($member->profile->batch)->toBe('2005-06')
-        ->and($member->profile->student_id)->toBe('0512345')
+        ->and($member->password)->not->toBeNull()
+        ->and($member->member_no)->not->toBeNull()
+        ->and($member->profile->phone)->toBe('01712345678')
+        ->and($member->profile->batch)->toBe('2006')
+        ->and($member->profile->organization)->toBe('Rajshahi College')
         ->and($member->isActiveMember())->toBeTrue()
         ->and($member->currentMembership->verified_by)->toBe($this->admin->id)
         ->and($member->currentMembership->status)->toBe(MembershipStatus::Active)
         ->and($member->currentMembership->expires_at->toDateString())->toBe('2027-01-01');
-
-    auth()->logout();
-
-    $this->post(route('login'), ['login' => $member->member_no, 'password' => 'secret-Pass-123']);
-
-    $this->assertAuthenticatedAs($member);
 });
 
-test('an admin can enter a member without a membership', function () {
-    Livewire::test(CreateMember::class)
-        ->fillForm(memberFormData())
-        ->call('create')
-        ->assertHasNoFormErrors();
-
-    expect(User::query()->where('email', 'rahima@example.com')->sole()->memberships()->exists())->toBeFalse();
-});
-
-test('member entry requires matching passwords and a unique email', function () {
-    User::factory()->create(['email' => 'taken@example.com']);
+test('member entry requires a membership category, a unique email and a unique mobile number', function () {
+    $taken = User::factory()->create(['email' => 'taken@example.com']);
+    MemberProfile::factory()->for($taken)->create(['phone' => '01799999999']);
 
     Livewire::test(CreateMember::class)
-        ->fillForm(memberFormData([
-            'email' => 'taken@example.com',
-            'password_confirmation' => 'something-else-1',
-        ]))
+        ->fillForm(memberFormData(['email' => 'taken@example.com', 'phone' => '01799999999']))
         ->call('create')
-        ->assertHasFormErrors(['email' => 'unique', 'password' => 'confirmed']);
+        ->assertHasFormErrors(['membership_plan_id' => 'required', 'email' => 'unique', 'phone' => 'unique']);
 });
 
 test('an admin updates a member profile', function () {

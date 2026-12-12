@@ -4,8 +4,11 @@ use App\Enums\MembershipStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Membership;
 use App\Models\Payment;
+use App\Notifications\MemberLoginDetails;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
     Http::preventStrayRequests();
@@ -35,7 +38,9 @@ function payStationCallback(string $status = 'Successful'): array
     return ['status' => $status, 'invoice_number' => 'RUGTEST123', 'trx_id' => 'TRX9'];
 }
 
-test('a successful callback is checked with PayStation and queues the member for verification', function () {
+test('a successful callback is checked with PayStation and activates the membership without verification', function () {
+    Notification::fake();
+    $this->membership->user->forceFill(['password' => null])->save();
     fakeTransactionStatus();
 
     $this->get(route('payments.paystation.callback', payStationCallback()))
@@ -47,7 +52,17 @@ test('a successful callback is checked with PayStation and queues the member for
     expect($payment->status)->toBe(PaymentStatus::Paid)
         ->and($payment->val_id)->toBe('TRX9')
         ->and($payment->card_type)->toBe('bKash')
-        ->and($this->membership->fresh()->status)->toBe(MembershipStatus::PendingVerification);
+        ->and($this->membership->fresh()->status)->toBe(MembershipStatus::Active);
+
+    $member = $this->membership->user->fresh();
+
+    expect($member->member_no)->not->toBeNull();
+
+    Notification::assertSentTo($member, MemberLoginDetails::class, function (MemberLoginDetails $notification) use ($member): bool {
+        return preg_match('/^\d{6}$/', $notification->password) === 1
+            && Hash::check($notification->password, $member->password)
+            && $notification->memberNumber === $member->member_no;
+    });
 
     Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/transaction-status')
         && $request['invoice_number'] === 'RUGTEST123'

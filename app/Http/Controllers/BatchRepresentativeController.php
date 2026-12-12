@@ -26,7 +26,8 @@ class BatchRepresentativeController extends Controller
             ->when($phone !== '', fn ($query) => $query->wherePhoneMatches($phone))
             ->ordered()
             ->paginate(50)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('search');
 
         return view('pages.representatives', [
             'representatives' => $representatives,

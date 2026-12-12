@@ -65,12 +65,13 @@ test('the donation page shows the form fields like the association form and the 
         ->assertSee('Student scholarship fund');
 });
 
-test('the header links to the donation page and splits membership into new and existing members', function () {
+test('the header links to the donation page and sends Membership straight to registration', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertSee(route('donate'))
-        ->assertSeeInOrder(['Membership', 'New member', 'Existing member'])
-        ->assertSee(route('portal'));
+        ->assertSee('href="'.route('register').'"', false)
+        ->assertDontSee('New member')
+        ->assertDontSee('Existing member');
 });
 
 test('a bank donation is saved with its slip and waits for verification', function () {

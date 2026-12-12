@@ -10,7 +10,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Sends a verified member their member number (the login ID) and a password, by email and SMS.
+ * Sends a newly active member their member number (the login ID) and a password, by email and SMS.
  * The queued job is encrypted because it carries the plain password.
  */
 class MemberLoginDetails extends Notification implements ShouldBeEncrypted, ShouldQueue
@@ -32,7 +32,7 @@ class MemberLoginDetails extends Notification implements ShouldBeEncrypted, Shou
         return (new MailMessage)
             ->subject('Your RUGESAA member ID and password')
             ->greeting('Welcome to RUGESAA')
-            ->line('The committee has verified your membership. Use these details to log in to the members portal:')
+            ->line('Your membership is active. Use these details to log in to the members portal:')
             ->line('Member ID: **'.$this->memberNumber.'**')
             ->line('Password: **'.$this->password.'**')
             ->action('Log in', route('login'))
@@ -54,6 +54,6 @@ class MemberLoginDetails extends Notification implements ShouldBeEncrypted, Shou
 
     private function smsText(string $password): string
     {
-        return 'RUGESAA: Your membership is verified. Member ID: '.$this->memberNumber.' Password: '.$password.' Log in: '.route('login');
+        return 'RUGESAA: Your membership is active. Member ID: '.$this->memberNumber.' Password: '.$password.' Log in: '.route('login');
     }
 }

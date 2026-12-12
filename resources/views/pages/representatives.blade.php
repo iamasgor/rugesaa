@@ -5,7 +5,7 @@
         intro="Contact your batch representative for reunions, membership and alumni news." />
 
     <section aria-label="Batch representatives" class="mx-auto flex max-w-7xl flex-col gap-8 px-4 pt-14 pb-28 sm:px-8">
-        <form method="GET" action="{{ route('representatives') }}" role="search" aria-label="Search representatives" class="grid grid-cols-1 items-end gap-4 rounded-sm border border-line bg-card p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <form id="search" method="GET" action="{{ route('representatives') }}#search" role="search" aria-label="Search representatives" class="scroll-mt-4 grid grid-cols-1 items-end gap-4 rounded-sm border border-line bg-card p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
             <div class="flex flex-col gap-1.5">
                 <label for="rep-phone" class="text-sm font-semibold">Mobile no.</label>
                 <input id="rep-phone" name="phone" type="search" inputmode="tel" value="{{ $phone }}" placeholder="01XXXXXXXXX" class="min-h-12 rounded-xs border border-line-strong bg-white px-3.5 text-base focus:outline-2 focus:outline-offset-1 focus:outline-forest">

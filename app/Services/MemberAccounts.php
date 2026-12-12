@@ -6,10 +6,9 @@ use App\Models\MembershipPlan;
 use App\Models\User;
 use App\Notifications\MemberLoginDetails;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Str;
 
 /**
- * Issues member numbers and login details once the committee verifies a member.
+ * Issues member numbers and login details once a membership is activated.
  */
 class MemberAccounts
 {
@@ -46,12 +45,12 @@ class MemberAccounts
     }
 
     /**
-     * Set a new random password and send it with the member number by email and SMS.
-     * Verified by the committee, the member also counts as having a verified email.
+     * Set a new random six-digit password and send it with the member number by email and SMS.
+     * Once active, the member also counts as having a verified email.
      */
     public function sendLoginDetails(User $user): void
     {
-        $password = Str::password(8, symbols: false);
+        $password = (string) random_int(100000, 999999);
 
         $user->forceFill([
             'password' => $password,

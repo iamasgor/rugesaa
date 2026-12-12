@@ -93,7 +93,7 @@
         <div class="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-24 sm:px-8">
             <div class="flex flex-col items-center gap-3 text-center">
                 <x-site.eyebrow>Alumni Statistics</x-site.eyebrow>
-                <h2 id="statistics-title" class="{{ $sectionTitle }} max-w-3xl text-balance">Passing Year-wise Alumni Registration Overview</h2>
+                <h2 id="statistics-title" class="{{ $sectionTitle }} max-w-3xl text-balance">Year-wise Membership Overview</h2>
             </div>
 
             <dl class="grid grid-cols-1 gap-5 sm:grid-cols-3">
@@ -243,7 +243,6 @@
                 <p class="max-w-lg text-[17px] leading-relaxed text-mist">{{ $join['body'] }}</p>
                 <div class="flex flex-wrap gap-3 pt-2">
                     <a href="{{ route('register') }}" class="flex min-h-13 items-center rounded-xs bg-amber px-6.5 text-[17px] font-bold text-ink no-underline hover:text-ink">Register now</a>
-                    <a href="{{ route('membership') }}" class="flex min-h-13 items-center rounded-xs border-[1.5px] border-mist-dim px-6.5 text-[17px] font-semibold text-paper no-underline hover:text-amber">Compare memberships</a>
                 </div>
             </div>
             @if ($plans->isNotEmpty())

@@ -70,3 +70,11 @@ test('the representative form requires all three fields', function () {
         ->call('create')
         ->assertHasFormErrors(['name' => 'required', 'passing_year' => 'required', 'phone' => 'regex']);
 });
+
+test('searching and paging return to the search form instead of the top of the page', function () {
+    BatchRepresentative::factory()->count(51)->create(['passing_year' => 2012]);
+
+    $this->get(route('representatives', ['year' => 2012]))
+        ->assertSee('action="'.route('representatives').'#search"', false)
+        ->assertSee('page=2#search', false);
+});

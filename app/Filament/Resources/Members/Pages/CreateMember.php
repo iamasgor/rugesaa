@@ -6,63 +6,61 @@ use App\Enums\MembershipStatus;
 use App\Filament\Resources\Members\MemberResource;
 use App\Models\MembershipPlan;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class CreateMember extends CreateRecord
 {
     protected static string $resource = MemberResource::class;
 
     /**
-     * Members entered by the committee are already known to it, so their email counts as verified.
-     * Without a password, one is generated and sent with the member ID when the membership is activated.
+     * Mirrors the public registration form, but the committee already knows the member: the email
+     * counts as verified and the membership is activated at once, which issues the member ID and
+     * sends it with a generated password by SMS and email.
      *
-     * @param  array{name: string, email?: string|null, password?: string|null}  $data
+     * @param  array{membership_plan_id: int|string, name: string, email?: string|null, phone: string, address?: string|null, photo_path?: string|null, degree: string, passing_year: int|string, position?: string|null, organization?: string|null}  $data
      */
     protected function handleRecordCreation(array $data): Model
     {
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => filled($data['email'] ?? null) ? $data['email'] : null,
-            'password' => filled($data['password'] ?? null) ? $data['password'] : null,
-        ]);
+        $plan = MembershipPlan::query()->forJoining()->whereKey($data['membership_plan_id'])->firstOrFail();
 
-        $user->forceFill(['email_verified_at' => now()])->save();
+        $user = DB::transaction(function () use ($data, $plan): User {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => filled($data['email'] ?? null) ? Str::lower($data['email']) : null,
+            ]);
 
-        return $user;
-    }
+            $user->forceFill(['email_verified_at' => now()])->save();
 
-    /**
-     * The chosen membership is activated straight away, once the profile is saved, so the
-     * member ID can use the passing year and the login details can go to the mobile number.
-     */
-    protected function afterCreate(): void
-    {
-        /** @var User $user */
-        $user = $this->record;
-        $user->load('profile');
+            $user->profile()->create([
+                'phone' => $data['phone'],
+                'address' => $data['address'] ?? null,
+                'photo_path' => $data['photo_path'] ?? null,
+                'degree' => $data['degree'],
+                'batch' => (string) $data['passing_year'],
+                'position' => $data['position'] ?? null,
+                'organization' => $data['organization'] ?? null,
+                'show_in_directory' => true,
+                'newsletter_opt_in' => true,
+            ]);
 
-        $data = $this->data ?? [];
-        $planId = $data['membership_plan_id'] ?? null;
-
-        if ($planId !== null && $planId !== '') {
-            $plan = MembershipPlan::query()->whereKey($planId)->firstOrFail();
-
-            $membership = $user->memberships()->create([
+            $user->memberships()->create([
                 'membership_plan_id' => $plan->id,
                 'amount' => $plan->price,
                 'status' => MembershipStatus::PendingVerification,
             ]);
 
-            /** @var User $admin */
-            $admin = Auth::user();
-            $startsAt = filled($data['membership_starts_at'] ?? null)
-                ? CarbonImmutable::parse($data['membership_starts_at'])
-                : now();
+            return $user;
+        });
 
-            $membership->approve($admin, $startsAt);
-        }
+        /** @var User $admin */
+        $admin = Auth::user();
+
+        $user->memberships()->sole()->approve($admin);
+
+        return $user;
     }
 }

@@ -24,7 +24,7 @@
                 <div class="flex flex-col gap-0.5"><dt class="text-muted">Fee</dt><dd class="font-semibold">{{ $event->feeLabel() }}</dd></div>
             </dl>
             <ol class="flex flex-col border-l-2 border-line">
-                @foreach ([['New member', 'Fill in your details and pay the membership and registration fees together. Your seat is confirmed once the committee verifies your membership.'], ['Existing member', 'Log in and pay only the registration fee. Your seat is confirmed as soon as you pay.']] as [$step, $detail])
+                @foreach ([['New member', 'Fill in your details and pay the membership and registration fees together. Your seat is confirmed as soon as you pay, and your member ID and password arrive by SMS.'], ['Existing member', 'Log in and pay only the registration fee. Your seat is confirmed as soon as you pay.']] as [$step, $detail])
                     <li class="relative flex flex-col gap-1 pl-6 {{ $loop->last ? '' : 'pb-5.5' }}">
                         <span aria-hidden="true" class="absolute top-0.5 -left-[9px] size-4 rounded-full border-2 border-forest bg-paper"></span>
                         <span class="text-base font-bold">{{ $step }}</span>
@@ -84,7 +84,7 @@
                         </fieldset>
 
                         <div class="flex flex-col gap-4 border-t border-line pt-6">
-                            <p class="text-sm text-muted">You'll pay by bKash, Nagad, Rocket, Upay or card through PayStation. Once the committee verifies your membership, your seat is confirmed and we send your member ID and password by SMS and email.</p>
+                            <p class="text-sm text-muted">You'll pay by bKash, Nagad, Rocket, Upay or card through PayStation. Once the payment succeeds, your seat is confirmed and we send your member ID and password by SMS.</p>
                             <div class="flex justify-end">
                                 <x-form.button>Proceed to payment {!! $arrow !!}</x-form.button>
                             </div>

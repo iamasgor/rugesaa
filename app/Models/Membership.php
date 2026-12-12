@@ -152,25 +152,26 @@ class Membership extends Model implements Payable
     }
 
     /**
-     * Members who can log in return to the portal; new members, who have no password yet,
-     * return to the signed status page of their application.
+     * Renewing members return to the portal; new members, who registered without logging in,
+     * return to the signed status page of their application, which shows their member ID.
      */
     public function paymentReturnUrl(): string
     {
-        return $this->user->password === null
-            ? URL::signedRoute('memberships.status', $this)
-            : route('portal');
+        return $this->isRenewal()
+            ? route('portal')
+            : URL::signedRoute('memberships.status', $this);
     }
 
     public function paymentSuccessMessage(): string
     {
         return $this->isRenewal()
             ? 'Payment received. Your membership has been renewed.'
-            : 'Payment received. Once the committee verifies your details, we will send your member ID and password by SMS and email.';
+            : 'Payment received. Your membership is active, and your member ID and password have been sent by SMS.';
     }
 
     /**
-     * New members wait for the committee to verify their batch; renewals were verified before, so they activate at once.
+     * A paid membership activates at once, with no committee check: new members get their
+     * member ID and password by SMS, and renewals start when the previous period ends.
      */
     public function markAsPaid(Payment $payment): void
     {
@@ -184,7 +185,7 @@ class Membership extends Model implements Payable
             return;
         }
 
-        $this->update(['status' => MembershipStatus::PendingVerification]);
+        $this->activate(startsAt: now(), verifiedBy: null);
     }
 
     /**
