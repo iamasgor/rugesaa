@@ -31,8 +31,12 @@
                 <a href="{{ route('portal') }}" class="text-mist no-underline hover:text-amber">Members portal</a>
             </nav>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-forest-line pt-6 text-[13px] text-mist-dim">
-            <span>© {{ now()->year }} Rajshahi University Geography &amp; Environmental Studies Alumni Association (RUGESAA)</span>
+        <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 border-t border-forest-line pt-6 text-[13px] text-mist-dim">
+            <p class="max-w-xl">© {{ now()->year }} Rajshahi University Geography &amp; Environmental Studies Alumni Association. All rights reserved.</p>
+            <div class="flex flex-col gap-1 sm:text-right">
+                <p>Designed &amp; Developed with <span role="img" aria-label="love">❤️</span> by <a href="tel:+8801723995588" title="Call +8801723995588" class="font-semibold text-mist no-underline hover:text-amber">Ali Asgor</a></p>
+                <p>MS-2012 | Proud Alumnus of the Department</p>
+            </div>
         </div>
     </div>
 </footer>
