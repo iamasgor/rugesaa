@@ -21,7 +21,7 @@ test('the home page shows the alumni directory instead of member benefits', func
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Alumni Directory &amp; Network', false)
+        ->assertSee('Alumni Directory', false)
         ->assertDontSee('Your network works for you')
         ->assertSeeInOrder(['Passing Year', 'Professional Details', 'Address', 'Membership', 'Latifur Rahman', '1990', 'Professor', 'Rajshahi University', 'Lifetime', 'View Profile'])
         ->assertDontSee('LM1990001');

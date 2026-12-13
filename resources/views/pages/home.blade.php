@@ -24,11 +24,11 @@
                 <h1 id="hero-title" class="text-[clamp(52px,7vw,104px)] leading-[0.95] font-extrabold tracking-tighter text-balance">{{ $hero['title'] }}</h1>
                 <p class="text-xl leading-relaxed text-pretty text-[#E6EDE7]">{{ $hero['intro'] }}</p>
                 <div class="flex flex-wrap gap-3 pt-1">
-                    <a href="{{ route('register') }}" class="flex min-h-13 items-center gap-2.5 rounded-xs bg-amber px-6.5 text-[17px] font-bold text-ink no-underline hover:text-ink">
-                        Join the network
+                    <a href="{{ $featuredEvent?->isOpenForRegistration() ? route('events.signup.login', $featuredEvent) : ($featuredEvent ? route('events.show', $featuredEvent) : route('events.index')) }}" class="flex min-h-13 items-center gap-2.5 rounded-xs bg-amber px-6.5 text-[17px] font-bold text-ink no-underline hover:text-ink">
+                        Reunion Register
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
                     </a>
-                    <a href="{{ route('directory') }}" class="flex min-h-13 items-center rounded-xs border-[1.5px] border-mist px-6.5 text-[17px] font-semibold text-paper no-underline hover:text-amber">Find a classmate</a>
+                    <a href="{{ route('register') }}" class="flex min-h-13 items-center rounded-xs border-[1.5px] border-mist px-6.5 text-[17px] font-semibold text-paper no-underline hover:text-amber">Get Membership</a>
                 </div>
             </div>
             @if (count($heroSlides) > 0)
@@ -37,40 +37,10 @@
         </div>
     </section>
 
-    <section aria-labelledby="engage-title" class="bg-[#ECEEE6]">
-        <div class="mx-auto flex max-w-7xl flex-col gap-12 px-4 pt-22 pb-24 sm:px-8">
-            <div class="flex flex-col items-center gap-3 text-center">
-                <x-site.eyebrow>{{ $engage['eyebrow'] }}</x-site.eyebrow>
-                <h2 id="engage-title" class="text-[clamp(32px,3.6vw,46px)] leading-[1.05] font-extrabold tracking-tight">{{ $engage['title'] }}</h2>
-            </div>
-            @php
-                $wayLinks = [
-                    ['href' => route('directory'),
-                        'icon' => '<circle cx="20" cy="20" r="13"></circle><path d="M29.5 29.5L42 42"></path><circle cx="20" cy="16.5" r="4"></circle><path d="M12.5 27a8.5 8.5 0 0 1 15 0"></path>'],
-                    ['href' => route('events.index'),
-                        'icon' => '<rect x="5" y="9" width="34" height="31" rx="3"></rect><path d="M5 18h34M14 5v8M30 5v8"></path><path d="M11 24h4M19 24h4M27 24h4M11 31h4M19 31h4"></path><circle cx="36" cy="36" r="7" fill="#FFFFFF"></circle><path d="M32.8 36l2.2 2.2 4-4.2"></path>'],
-                    ['href' => route('register'),
-                        'icon' => '<rect x="6" y="10" width="36" height="28" rx="3"></rect><circle cx="17" cy="22" r="5"></circle><path d="M10 33a7.5 7.5 0 0 1 14 0"></path><path d="M28 19h9M28 25h9M28 31h6"></path>'],
-                ];
-                $ways = collect(array_values($engage['items']))->take(count($wayLinks))->map(fn (array $item, int $index): array => $item + $wayLinks[$index]);
-            @endphp
-            <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
-                @foreach ($ways as $way)
-                    <div class="flex flex-col items-center gap-5 border-b-4 border-forest bg-white px-7 pt-12 pb-11 text-center">
-                        <svg width="68" height="68" viewBox="0 0 48 48" fill="none" stroke="#1D4337" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $way['icon'] !!}</svg>
-                        <h3 class="mt-1 text-[23px] font-bold text-forest">{{ $way['title'] }}</h3>
-                        <p class="text-base leading-normal text-body">{{ $way['body'] }}</p>
-                        <a href="{{ $way['href'] }}" class="mt-auto flex min-h-13 items-center justify-center bg-forest px-6.5 text-sm font-bold tracking-[0.08em] text-white uppercase no-underline hover:bg-ink hover:text-white">{{ $way['cta'] }}</a>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    <section id="alumni-network" aria-labelledby="network-title" class="mx-auto flex max-w-7xl scroll-mt-6 flex-col gap-10 px-4 py-24 sm:px-8">
+    <section id="alumni-network" aria-labelledby="network-title" class="mx-auto flex max-w-7xl scroll-mt-6 flex-col gap-10 px-4 py-18 sm:px-8">
         <div class="flex flex-col items-center gap-4 text-center">
             <x-site.eyebrow>Find your batchmates</x-site.eyebrow>
-            <h2 id="network-title" class="{{ $sectionTitle }}">Alumni Directory &amp; Network</h2>
+            <h2 id="network-title" class="{{ $sectionTitle }}">Alumni Directory</h2>
             <p class="max-w-xl text-[17px] leading-relaxed text-body">Search verified members by name, passing year or membership type.</p>
         </div>
         <livewire:alumni-network />
@@ -90,10 +60,10 @@
         $chartTicks = range(0, $chartTop, $chartStep);
     @endphp
     <section aria-labelledby="statistics-title" class="bg-[#ECEEE6]">
-        <div class="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-24 sm:px-8">
+        <div class="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-18 sm:px-8">
             <div class="flex flex-col items-center gap-3 text-center">
                 <x-site.eyebrow>Alumni Statistics</x-site.eyebrow>
-                <h2 id="statistics-title" class="{{ $sectionTitle }} max-w-3xl text-balance">Year-wise Membership Overview</h2>
+                <h2 id="statistics-title" class="{{ $sectionTitle }} max-w-3xl text-balance">Membership Overview</h2>
             </div>
 
             <dl class="grid grid-cols-1 gap-5 sm:grid-cols-3">
@@ -206,8 +176,38 @@
         </div>
     </section>
 
+    <section aria-labelledby="engage-title" class="bg-[#ECEEE6]">
+        <div class="mx-auto flex max-w-7xl flex-col gap-12 px-4 py-18 sm:px-8">
+            <div class="flex flex-col items-center gap-3 text-center">
+                <x-site.eyebrow>{{ $engage['eyebrow'] }}</x-site.eyebrow>
+                <h2 id="engage-title" class="text-[clamp(32px,3.6vw,46px)] leading-[1.05] font-extrabold tracking-tight">{{ $engage['title'] }}</h2>
+            </div>
+            @php
+                $wayLinks = [
+                    ['href' => route('directory'),
+                        'icon' => '<circle cx="20" cy="20" r="13"></circle><path d="M29.5 29.5L42 42"></path><circle cx="20" cy="16.5" r="4"></circle><path d="M12.5 27a8.5 8.5 0 0 1 15 0"></path>'],
+                    ['href' => route('events.index'),
+                        'icon' => '<rect x="5" y="9" width="34" height="31" rx="3"></rect><path d="M5 18h34M14 5v8M30 5v8"></path><path d="M11 24h4M19 24h4M27 24h4M11 31h4M19 31h4"></path><circle cx="36" cy="36" r="7" fill="#FFFFFF"></circle><path d="M32.8 36l2.2 2.2 4-4.2"></path>'],
+                    ['href' => route('register'),
+                        'icon' => '<rect x="6" y="10" width="36" height="28" rx="3"></rect><circle cx="17" cy="22" r="5"></circle><path d="M10 33a7.5 7.5 0 0 1 14 0"></path><path d="M28 19h9M28 25h9M28 31h6"></path>'],
+                ];
+                $ways = collect(array_values($engage['items']))->take(count($wayLinks))->map(fn (array $item, int $index): array => $item + $wayLinks[$index]);
+            @endphp
+            <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
+                @foreach ($ways as $way)
+                    <div class="flex flex-col items-center gap-5 border-b-4 border-forest bg-white px-7 pt-12 pb-11 text-center">
+                        <svg width="68" height="68" viewBox="0 0 48 48" fill="none" stroke="#1D4337" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $way['icon'] !!}</svg>
+                        <h3 class="mt-1 text-[23px] font-bold text-forest">{{ $way['title'] }}</h3>
+                        <p class="text-base leading-normal text-body">{{ $way['body'] }}</p>
+                        <a href="{{ $way['href'] }}" class="mt-auto flex min-h-13 items-center justify-center bg-forest px-6.5 text-sm font-bold tracking-[0.08em] text-white uppercase no-underline hover:bg-ink hover:text-white">{{ $way['cta'] }}</a>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
     @if ($latestPosts->isNotEmpty())
-        <section aria-labelledby="news-title" class="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-26 sm:px-8">
+        <section aria-labelledby="news-title" class="mx-auto flex max-w-7xl flex-col gap-10 px-4 pt-18 sm:px-8">
             <div class="flex flex-col items-center gap-3 text-center">
                 <x-site.eyebrow>{{ $newsCopy['eyebrow'] }}</x-site.eyebrow>
                 <h2 id="news-title" class="{{ $sectionTitle }}">{{ $newsCopy['title'] }}</h2>
@@ -235,7 +235,7 @@
         </section>
     @endif
 
-    <section aria-labelledby="join-title" class="mx-auto max-w-7xl px-4 pt-26 sm:px-8">
+    <section aria-labelledby="join-title" class="mx-auto max-w-7xl px-4 pt-18 sm:px-8">
         <div class="grid grid-cols-1 items-center gap-10 rounded-sm bg-ink p-8 text-paper sm:p-12 lg:grid-cols-2">
             <div class="flex flex-col gap-4">
                 <x-site.eyebrow tone="text-amber">{{ $join['eyebrow'] }}</x-site.eyebrow>
@@ -261,7 +261,7 @@
         </div>
     </section>
 
-    <section aria-labelledby="social-title" class="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 pt-24 pb-26 text-center sm:px-8">
+    <section aria-labelledby="social-title" class="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-18 text-center sm:px-8">
         <x-site.eyebrow>{{ $contactCopy['eyebrow'] }}</x-site.eyebrow>
         <h2 id="social-title" class="text-[clamp(30px,3.4vw,44px)] leading-[1.05] font-extrabold tracking-tight">{{ $contactCopy['title'] }}</h2>
         <p class="max-w-lg text-[17px] leading-relaxed text-body">{{ $contactCopy['body'] }}</p>
