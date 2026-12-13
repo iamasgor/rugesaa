@@ -115,14 +115,11 @@
                 @elseif ($isFull)
                     <p class="text-[15px] font-semibold text-muted">This event is full.</p>
                 @elseif ($user === null)
-                    <p class="text-[15px]">New and existing members register here. New members pay the membership and registration fees together.</p>
-                    <a href="{{ route('events.signup', $event) }}" class="flex min-h-12 items-center justify-center rounded-xs bg-forest px-5 font-bold text-paper no-underline hover:bg-ink hover:text-paper">Register</a>
-                    <a href="{{ route('events.signup.login', $event) }}" class="text-[15px] font-semibold">Already a member? Log in →</a>
+                    <p class="text-[15px]">Registration is for members only. Log in to register, or become a member first.</p>
+                    <a href="{{ route('events.signup.login', $event) }}" class="flex min-h-12 items-center justify-center rounded-xs bg-forest px-5 font-bold text-paper no-underline hover:bg-ink hover:text-paper">Log in to register</a>
+                    <a href="{{ route('register') }}" class="text-[15px] font-semibold">Not a member yet? Become a member →</a>
                 @elseif (! $user->canRegisterForEvents())
-                    <p class="text-[15px]">Registration opens once your membership is active. <a href="{{ route('portal') }}">Check your membership</a>.</p>
-                @elseif (! $user->hasMemberAccess())
-                    <p class="text-[15px]">Your membership is still pending. You can register now; your seat is confirmed once the committee verifies your membership.</p>
-                    <a href="{{ route('events.signup', $event) }}" class="flex min-h-12 items-center justify-center rounded-xs bg-forest px-5 font-bold text-paper no-underline hover:bg-ink hover:text-paper">Register</a>
+                    <p class="text-[15px]">Registration is for members only and opens once your membership is active. <a href="{{ route('portal') }}">Check your membership</a>.</p>
                 @else
                     <form method="POST" action="{{ route('events.register', $event) }}" class="flex flex-col gap-4">
                         @csrf

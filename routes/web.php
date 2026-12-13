@@ -32,7 +32,6 @@ Route::get('/events', [EventController::class, 'index'])->name('events.index');
 Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
 Route::get('/events/{event}/register', [EventSignupController::class, 'show'])->name('events.signup');
 Route::get('/events/{event}/register/login', [EventSignupController::class, 'login'])->middleware('auth')->name('events.signup.login');
-Route::post('/events/{event}/register', [EventSignupController::class, 'store'])->middleware(['guest', 'throttle:6,1'])->name('events.signup.store');
 Route::get('/events/{event}/calendar.ics', [EventController::class, 'calendar'])->name('events.calendar');
 Route::get('/memories', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('/memories/{album}', [GalleryController::class, 'show'])->name('gallery.show');

@@ -20,7 +20,7 @@
         <x-site.header :active="$active" />
 
         @if (session('status') || session('error'))
-            <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-8">
+            <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 sm:px-8">
                 @if (session('status'))
                     <p role="status" class="rounded-sm border border-forest bg-paper-dim px-5 py-4 text-[15px] font-semibold text-forest">{{ session('status') }}</p>
                 @endif

@@ -99,12 +99,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     }
 
     /**
-     * Active members can register for events; so can members whose membership is still
-     * pending, with the seat confirmed once the membership is active.
+     * Event registration is for members only: the membership must be active first.
      */
     public function canRegisterForEvents(): bool
     {
-        return $this->hasMemberAccess() || $this->pendingMembership() !== null;
+        return $this->hasMemberAccess();
     }
 
     /**
