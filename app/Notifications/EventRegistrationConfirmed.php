@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\EventRegistration;
+use App\Notifications\Channels\SmsChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -19,7 +20,7 @@ class EventRegistrationConfirmed extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['mail', SmsChannel::class];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -47,5 +48,29 @@ class EventRegistrationConfirmed extends Notification implements ShouldQueue
         return $mail
             ->action('View event', route('events.show', $event))
             ->line('Add it to your calendar from the event page.');
+    }
+
+    /**
+     * The sender name already reads RUGESAA, so the text does not repeat it. Guests and the
+     * amount paid are left out when there are none.
+     */
+    public function toSms(object $notifiable): string
+    {
+        $event = $this->registration->event;
+
+        $parts = [
+            "You're registered for {$event->title}.",
+            'Date: '.$event->starts_at->format('j M Y').'.',
+        ];
+
+        if ($this->registration->guests > 0) {
+            $parts[] = 'Guests: '.$this->registration->guests.'.';
+        }
+
+        if ($this->registration->amount > 0) {
+            $parts[] = 'Paid: BDT '.number_format($this->registration->amount).'.';
+        }
+
+        return implode(' ', $parts);
     }
 }

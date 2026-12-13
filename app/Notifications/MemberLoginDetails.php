@@ -54,6 +54,6 @@ class MemberLoginDetails extends Notification implements ShouldBeEncrypted, Shou
 
     private function smsText(string $password): string
     {
-        return 'RUGESAA: Your membership is active. Member ID: '.$this->memberNumber.' Password: '.$password.' Log in: '.route('login');
+        return 'Your membership is active. Member ID: '.$this->memberNumber.' Password: '.$password.' Log in: '.route('login');
     }
 }

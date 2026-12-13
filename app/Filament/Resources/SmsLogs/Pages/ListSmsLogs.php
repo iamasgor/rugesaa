@@ -39,7 +39,7 @@ class ListSmsLogs extends ListRecords
                     Textarea::make('message')
                         ->required()
                         ->maxLength(480)
-                        ->default('RUGESAA test SMS.'),
+                        ->default('This is a test SMS.'),
                 ])
                 ->action(function (array $data, SmsMessenger $messenger): void {
                     try {

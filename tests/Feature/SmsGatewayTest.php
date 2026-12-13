@@ -5,9 +5,12 @@ use App\Enums\SmsStatus;
 use App\Exceptions\SmsException;
 use App\Filament\Resources\SmsLogs\Pages\ListSmsLogs;
 use App\Filament\Resources\SmsLogs\Pages\ViewSmsLog;
+use App\Models\Event;
+use App\Models\EventRegistration;
 use App\Models\MemberProfile;
 use App\Models\SmsLog;
 use App\Models\User;
+use App\Notifications\EventRegistrationConfirmed;
 use App\Notifications\MemberLoginDetails;
 use App\Services\Sms\ApiNetSmsSender;
 use App\Services\Sms\LogSmsSender;
@@ -104,6 +107,41 @@ test('login details are texted to the member and the password is masked in the l
         ->and($log->sms_type)->toBe('member_login_details')
         ->and($log->message)->toContain('GM2012001')
         ->and($log->message)->not->toContain('abcd1234');
+});
+
+test('login details are texted without repeating the sender name', function () {
+    $user = User::factory()->create(['member_no' => 'GM2012001']);
+
+    expect((new MemberLoginDetails('GM2012001', 'abcd1234'))->toSms($user))
+        ->toStartWith('Your membership is active.')
+        ->not->toContain('RUGESAA:');
+});
+
+test('a confirmed event registration is texted to the member', function () {
+    enableApiNetSms();
+    Http::fake(['sms.apinet.club/*' => Http::response('SUCCESS')]);
+    $user = User::factory()->create();
+    MemberProfile::factory()->for($user)->create(['phone' => '01812345678']);
+    $event = Event::factory()->paid(memberFee: 3000, guestFee: 2000, maxGuests: 2)->create([
+        'title' => 'Sample Reunion 2026',
+        'starts_at' => '2027-01-15 10:00:00',
+    ]);
+    $registration = EventRegistration::factory()->for($event)->for($user)->create(['guests' => 1, 'amount' => 5000]);
+
+    $user->notify(new EventRegistrationConfirmed($registration));
+
+    Http::assertSent(fn (Request $request): bool => $request['sms_receiver'] === '8801812345678'
+        && $request['sms_text'] === "You're registered for Sample Reunion 2026. Date: 15 Jan 2027. Guests: 1. Paid: BDT 5,000.");
+
+    expect(SmsLog::query()->sole()->sms_type)->toBe('event_registration_confirmed');
+});
+
+test('the event registration text leaves out guests and payment when there are none', function () {
+    $event = Event::factory()->create(['title' => 'Alumni Meetup', 'starts_at' => '2027-02-01 18:00:00']);
+    $registration = EventRegistration::factory()->for($event)->create(['guests' => 0, 'amount' => 0]);
+
+    expect((new EventRegistrationConfirmed($registration))->toSms($registration->user))
+        ->toBe("You're registered for Alumni Meetup. Date: 1 Feb 2027.");
 });
 
 test('bangladeshi mobile numbers are normalised', function (string $input, ?string $expected) {
