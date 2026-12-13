@@ -15,6 +15,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Collection;
@@ -27,55 +29,120 @@ class MemberForm
             return self::configureCreate($schema);
         }
 
+        return self::configureEdit($schema);
+    }
+
+    /**
+     * The same sections, labels and order as the create form, with the membership shown read-only
+     * (it is managed under Memberships) and the extra profile fields kept in a collapsed section.
+     */
+    private static function configureEdit(Schema $schema): Schema
+    {
         return $schema
             ->columns(2)
             ->components([
-                Section::make('Account')
-                    ->description('The member logs in with their member ID, issued when the membership is activated.')
+                Section::make('Membership')
+                    ->description('The member logs in with their member ID. Change or renew a membership under Memberships.')
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
-                        TextInput::make('name')
-                            ->label('Full name')
-                            ->required()
-                            ->maxLength(255),
                         TextInput::make('member_no')
                             ->label('Member ID')
                             ->disabled()
                             ->dehydrated(false)
                             ->placeholder('Issued when the membership is activated'),
-                        TextInput::make('email')
-                            ->email()
-                            ->maxLength(255)
-                            ->unique(ignoreRecord: true),
+                        TextEntry::make('current_membership')
+                            ->label('Current Membership')
+                            ->state(fn (User $record): string => $record->currentMembership?->plan->name ?? 'No current membership'),
                     ]),
 
-                Section::make('Profile')
+                Section::make('Personal Information')
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Full Name')
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('email')
+                            ->label('Email Address')
+                            ->email()
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true)
+                            ->validationMessages(['unique' => 'This email is already registered.']),
+                        Group::make()
+                            ->relationship('profile')
+                            ->columns(2)
+                            ->columnSpanFull()
+                            ->schema([
+                                TextInput::make('phone')
+                                    ->label('Mobile Number')
+                                    ->helperText('(Please Provide Your WhatsApp Number, If Available)')
+                                    ->tel()
+                                    ->placeholder('01XXXXXXXXX')
+                                    ->required()
+                                    ->maxLength(32)
+                                    ->regex('/^\+?[0-9\s\-]{8,20}$/')
+                                    ->unique(ignoreRecord: true)
+                                    ->validationMessages([
+                                        'regex' => 'Enter a valid mobile number, for example 01712345678.',
+                                        'unique' => 'This mobile number is already registered.',
+                                    ])
+                                    ->columnSpanFull(),
+                                Textarea::make('address')
+                                    ->label('Current / Permanent Address')
+                                    ->maxLength(500)
+                                    ->rows(3)
+                                    ->columnSpanFull(),
+                                FileUpload::make('photo_path')
+                                    ->label('Profile Photo')
+                                    ->helperText('(Maximum file size: 2 MB. Supported formats: JPG, JPEG, PNG and WEBP.)')
+                                    ->image()
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->disk('public')
+                                    ->directory('profile-photos')
+                                    ->maxSize(2048),
+                            ]),
+                    ]),
+
+                Section::make('Academic & Professional Details')
                     ->relationship('profile')
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
-                        TextInput::make('phone')
-                            ->tel()
-                            ->placeholder('+8801712345678')
-                            ->required()
-                            ->maxLength(32)
-                            ->regex('/^\+?[0-9\s\-]{8,20}$/'),
-                        FileUpload::make('photo_path')
-                            ->label('Photo')
-                            ->image()
-                            ->imageEditor()
-                            ->disk('public')
-                            ->directory('profile-photos')
-                            ->maxSize(2048),
                         Select::make('degree')
-                            ->options(Degree::class)
+                            ->label('Degree Earned')
+                            ->placeholder('Select Your Degree')
+                            ->options(fn (?string $state): array => self::withCurrentOption(
+                                RegisterMember::degreeOptions(),
+                                $state,
+                                fn (string $value): string => Degree::tryFrom($value)?->getLabel() ?? $value,
+                            ))
                             ->required(),
-                        TextInput::make('batch')
-                            ->label('Passing year / batch')
-                            ->placeholder('e.g. 2002')
-                            ->required()
-                            ->maxLength(20),
+                        Select::make('batch')
+                            ->label('Passing Year')
+                            ->helperText('(As Mentioned on Your Certificate)')
+                            ->placeholder('Select Passing Year')
+                            ->options(fn (?string $state): array => self::withCurrentOption(
+                                collect(RegisterMember::passingYears())->mapWithKeys(fn (int $year): array => [(string) $year => (string) $year])->all(),
+                                $state,
+                            ))
+                            ->required(),
+                        TextInput::make('position')
+                            ->label('Current Profession / Designation (Optional)')
+                            ->maxLength(255),
+                        TextInput::make('organization')
+                            ->label('Current Organization / Workplace')
+                            ->maxLength(255),
+                    ]),
+
+                Section::make('Additional Details')
+                    ->description('Other profile details. Members can change everything here except the student ID from their portal profile.')
+                    ->relationship('profile')
+                    ->collapsed()
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->schema([
                         TextInput::make('student_id')
                             ->label('Student ID')
                             ->maxLength(50),
@@ -85,28 +152,34 @@ class MemberForm
                             ->options(Specialization::class),
                         Select::make('sector')
                             ->options(Sector::class),
-                        TextInput::make('position')
-                            ->maxLength(255),
-                        TextInput::make('organization')
-                            ->maxLength(255),
                         TextInput::make('location')
+                            ->label('City / Location')
                             ->maxLength(255),
-                        Textarea::make('address')
-                            ->label('Current / Permanent Address')
-                            ->maxLength(500)
-                            ->rows(2)
-                            ->columnSpanFull(),
                         Toggle::make('show_in_directory')
-                            ->label('Show in member directory')
-                            ->default(true),
+                            ->label('Show in member directory'),
                         Toggle::make('mentor_opt_in')
                             ->label('Open to mentoring'),
                         Toggle::make('newsletter_opt_in')
-                            ->label('Receives newsletter')
-                            ->default(true),
+                            ->label('Receives newsletter'),
                     ]),
-
             ]);
+    }
+
+    /**
+     * Keep a saved value selectable even when it is not one of the registration choices,
+     * such as an older "1999-00" batch or the current-student degree.
+     *
+     * @param  array<int|string, string>  $options
+     * @param  (callable(string): string)|null  $label
+     * @return array<int|string, string>
+     */
+    private static function withCurrentOption(array $options, ?string $current, ?callable $label = null): array
+    {
+        if (blank($current) || array_key_exists($current, $options)) {
+            return $options;
+        }
+
+        return [$current => $label ? $label($current) : $current] + $options;
     }
 
     /**

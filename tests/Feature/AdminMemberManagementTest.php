@@ -89,16 +89,44 @@ test('member entry requires a membership category, a unique email and a unique m
         ->assertHasFormErrors(['membership_plan_id' => 'required', 'email' => 'unique', 'phone' => 'unique']);
 });
 
-test('an admin updates a member profile', function () {
-    $member = User::factory()->create();
-    MemberProfile::factory()->for($member)->create(['batch' => '1999-00']);
+test('an admin updates a member with the same fields as the create form', function () {
+    $member = User::factory()->create(['name' => 'Old Name']);
+    MemberProfile::factory()->for($member)->create(['batch' => '1999-00', 'degree' => Degree::BscHons, 'phone' => '01711000001']);
 
     Livewire::test(EditMember::class, ['record' => $member->getRouteKey()])
-        ->fillForm(['profile.batch' => '2000-01'])
+        ->assertSee(['Personal Information', 'Academic & Professional Details', 'Degree Earned', 'Passing Year'])
+        ->assertFormSet(['profile.batch' => '1999-00'])
+        ->fillForm([
+            'name' => 'Karim Uddin',
+            'profile.phone' => '01811000002',
+            'profile.address' => 'Rajshahi',
+            'profile.degree' => Degree::Ms->value,
+            'profile.batch' => '2001',
+            'profile.organization' => 'BUET',
+        ])
         ->call('save')
         ->assertHasNoFormErrors();
 
-    expect($member->profile->fresh()->batch)->toBe('2000-01');
+    expect($member->fresh())->name->toBe('Karim Uddin')
+        ->and($member->profile->fresh())
+        ->phone->toBe('01811000002')
+        ->address->toBe('Rajshahi')
+        ->degree->toBe(Degree::Ms)
+        ->batch->toBe('2001')
+        ->organization->toBe('BUET');
+});
+
+test('editing a member keeps their own mobile number but rejects another member\'s', function () {
+    MemberProfile::factory()->create(['phone' => '01799999999']);
+    $member = User::factory()->create();
+    MemberProfile::factory()->for($member)->create(['phone' => '01711000001', 'batch' => '2001']);
+
+    Livewire::test(EditMember::class, ['record' => $member->getRouteKey()])
+        ->call('save')
+        ->assertHasNoFormErrors()
+        ->fillForm(['profile.phone' => '01799999999'])
+        ->call('save')
+        ->assertHasFormErrors(['profile.phone' => 'unique']);
 });
 
 test('an admin resets a member password', function () {
