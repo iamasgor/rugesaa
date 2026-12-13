@@ -32,7 +32,6 @@ class UpdateMemberProfileRequest extends FormRequest
             'sector' => ['nullable', Rule::enum(Sector::class)],
             'address' => ['nullable', 'string', 'max:500'],
             'location' => ['nullable', 'string', 'max:255'],
-            'student_id' => [Rule::excludeIf(filled($this->user()?->profile?->student_id)), 'nullable', 'string', 'max:50'],
             'specialization' => ['nullable', Rule::enum(Specialization::class)],
             'hall' => ['nullable', 'string', 'max:255'],
             'show_in_directory' => ['boolean'],

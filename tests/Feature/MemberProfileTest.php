@@ -105,20 +105,21 @@ test('members cannot rename themselves through fortify', function () {
         ->assertNotFound();
 });
 
-test('a member who registered without a student id or specialization can add them later', function () {
+test('the profile page neither shows nor accepts a student id', function () {
     $profile = MemberProfile::factory()->create(['student_id' => null, 'specialization' => null]);
 
     $this->actingAs($profile->user)
         ->get(route('profile.edit'))
         ->assertOk()
-        ->assertSee('name="student_id"', false);
+        ->assertDontSee('name="student_id"', false)
+        ->assertDontSee('Student ID');
 
     $this->actingAs($profile->user)
         ->put(route('profile.update'), profileUpdate(['student_id' => '0812345', 'specialization' => 'climate_change']))
         ->assertRedirect(route('profile.edit'));
 
     expect($profile->fresh())
-        ->student_id->toBe('0812345')
+        ->student_id->toBeNull()
         ->specialization->toBe(Specialization::ClimateChange);
 });
 
