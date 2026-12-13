@@ -71,10 +71,34 @@ test('the representative form requires all three fields', function () {
         ->assertHasFormErrors(['name' => 'required', 'passing_year' => 'required', 'phone' => 'regex']);
 });
 
-test('searching and paging return to the search form instead of the top of the page', function () {
+test('searching filters the list in place without reloading the page', function () {
+    BatchRepresentative::factory()->create(['name' => 'Karim Uddin', 'passing_year' => 1998, 'phone' => '01711-000001']);
+    BatchRepresentative::factory()->create(['name' => 'Salma Begum', 'passing_year' => 2012, 'phone' => '01811000002']);
+
+    Livewire::test('representative-directory')
+        ->assertSee(['Karim Uddin', 'Salma Begum'])
+        ->set('year', '2012')
+        ->call('applyFilters')
+        ->assertSee('Salma Begum')
+        ->assertDontSee('Karim Uddin')
+        ->set('year', '')
+        ->set('phone', '+8801711000001')
+        ->call('applyFilters')
+        ->assertSee('Karim Uddin')
+        ->assertDontSee('Salma Begum')
+        ->call('resetFilters')
+        ->assertSet('phone', '')
+        ->assertSet('year', '')
+        ->assertSee(['Karim Uddin', 'Salma Begum']);
+});
+
+test('a new search starts again from the first page', function () {
     BatchRepresentative::factory()->count(51)->create(['passing_year' => 2012]);
 
-    $this->get(route('representatives', ['year' => 2012]))
-        ->assertSee('action="'.route('representatives').'#search"', false)
-        ->assertSee('page=2#search', false);
+    Livewire::test('representative-directory')
+        ->call('gotoPage', 2)
+        ->assertSet('paginators.page', 2)
+        ->set('year', '2012')
+        ->call('applyFilters')
+        ->assertSet('paginators.page', 1);
 });
