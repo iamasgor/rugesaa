@@ -8,7 +8,7 @@
 
 <x-layouts.site :title="'Register — '.$event->title" active="events">
     <div class="mx-auto flex max-w-7xl flex-wrap items-start gap-x-16 gap-y-12 px-4 pt-14 pb-28 sm:px-8">
-        <aside class="flex flex-[1_1_320px] flex-col gap-7 lg:sticky lg:top-6">
+        <aside class="flex flex-[1_1_320px] flex-col gap-7 lg:sticky lg:top-30">
             <nav aria-label="Breadcrumb" class="flex flex-wrap gap-2 font-mono text-[13px] tracking-wider text-muted">
                 <a href="{{ route('home') }}">Home</a><span aria-hidden="true">/</span>
                 <a href="{{ route('events.show', $event) }}">{{ $event->title }}</a><span aria-hidden="true">/</span>

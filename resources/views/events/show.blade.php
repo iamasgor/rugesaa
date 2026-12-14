@@ -63,7 +63,7 @@
             </section>
         </div>
 
-        <aside aria-label="Registration" class="flex flex-[1_1_340px] flex-col gap-5 rounded-sm border border-line bg-card p-6 lg:sticky lg:top-6">
+        <aside aria-label="Registration" class="flex flex-[1_1_340px] flex-col gap-5 rounded-sm border border-line bg-card p-6 lg:sticky lg:top-30">
             <dl class="flex flex-col gap-3 text-[15px]">
                 <div class="flex flex-col gap-0.5"><dt class="text-muted">When</dt><dd class="font-semibold">{{ $event->starts_at->format('l j F Y, g:i A') }}@if ($event->ends_at) – {{ $event->ends_at->isSameDay($event->starts_at) ? $event->ends_at->format('g:i A') : $event->ends_at->format('j F, g:i A') }}@endif</dd></div>
                 <div class="flex flex-col gap-0.5"><dt class="text-muted">Where</dt><dd class="font-semibold">{{ $event->venue }}</dd></div>

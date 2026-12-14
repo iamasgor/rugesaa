@@ -77,7 +77,7 @@
             </div>
         </form>
 
-        <aside aria-label="Payment information and support" class="flex flex-col gap-6 lg:sticky lg:top-6">
+        <aside aria-label="Payment information and support" class="flex flex-col gap-6 lg:sticky lg:top-30">
             <x-funds.payment-info :$payment :$support />
 
             <section aria-labelledby="transparency-title" class="flex flex-col gap-4 rounded-xl bg-forest p-6 text-paper">

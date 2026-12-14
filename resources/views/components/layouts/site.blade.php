@@ -1,7 +1,7 @@
 @props(['title' => null, 'active' => null])
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="motion-safe:scroll-smooth lg:scroll-pt-28">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,5 +35,9 @@
         </main>
 
         <x-site.footer />
+
+        <a href="#top" aria-label="Back to top" title="Back to top" data-scroll-top class="invisible fixed right-4 bottom-4 z-40 flex size-12 translate-y-3 items-center justify-center rounded-full bg-forest text-paper no-underline opacity-0 shadow-lg transition-all duration-200 hover:bg-amber hover:text-ink data-[visible]:visible data-[visible]:translate-y-0 data-[visible]:opacity-100 sm:right-6 sm:bottom-6">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+        </a>
     </body>
 </html>
