@@ -34,10 +34,6 @@ class MembersTable
                 TextColumn::make('profile.batch')
                     ->label('Passing year')
                     ->searchable(),
-                TextColumn::make('profile.student_id')
-                    ->label('Student ID')
-                    ->placeholder('—')
-                    ->searchable(),
                 TextColumn::make('currentMembership.plan.name')
                     ->label('Membership')
                     ->placeholder('Not active')
@@ -56,13 +52,9 @@ class MembersTable
                     'Mobile Number' => fn (User $user): ?string => $user->profile?->phone,
                     'Degree' => fn (User $user): ?string => $user->profile?->degree->getLabel(),
                     'Passing Year' => fn (User $user): ?string => $user->profile?->batch,
-                    'Student ID' => fn (User $user): ?string => $user->profile?->student_id,
                     'Hall' => fn (User $user): ?string => $user->profile?->hall,
-                    'Specialization' => fn (User $user): ?string => $user->profile?->specialization?->getLabel(),
-                    'Sector' => fn (User $user): ?string => $user->profile?->sector?->getLabel(),
                     'Designation' => fn (User $user): ?string => $user->profile?->position,
                     'Organization' => fn (User $user): ?string => $user->profile?->organization,
-                    'Location' => fn (User $user): ?string => $user->profile?->location,
                     'Address' => fn (User $user): ?string => $user->profile?->address,
                     'Membership' => fn (User $user): string => $user->currentMembership?->plan->name ?? 'Not active',
                     'Membership Expires' => fn (User $user): ?string => $user->currentMembership?->expires_at?->format('Y-m-d') ?? ($user->currentMembership ? 'Lifetime' : null),

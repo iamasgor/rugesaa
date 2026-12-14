@@ -26,7 +26,8 @@ class ProfileController extends Controller
 
     public function update(UpdateMemberProfileRequest $request): RedirectResponse
     {
-        $profile = $request->user()->profile;
+        $user = $request->user();
+        $profile = $user->profile;
         $validated = $request->validated();
 
         $oldPhoto = $profile->photo_path;
@@ -38,8 +39,10 @@ class ProfileController extends Controller
             $photoPath = null;
         }
 
+        $user->update(['name' => $validated['name']]);
+
         $profile->update([
-            ...collect($validated)->except(['photo', 'remove_photo'])->all(),
+            ...collect($validated)->except(['name', 'photo', 'remove_photo'])->all(),
             'photo_path' => $photoPath,
             'show_in_directory' => $request->boolean('show_in_directory'),
             'mentor_opt_in' => $request->boolean('mentor_opt_in'),

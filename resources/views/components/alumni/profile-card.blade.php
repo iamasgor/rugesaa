@@ -28,9 +28,6 @@
         <div class="flex flex-col gap-1"><dt class="text-muted">Degree</dt><dd class="font-semibold">{{ $profile->degree->getLabel() }}</dd></div>
         <div class="flex flex-col gap-1"><dt class="text-muted">Designation</dt><dd class="font-semibold">{{ $profile->position ?: 'Not Specified' }}</dd></div>
         <div class="flex flex-col gap-1"><dt class="text-muted">Organization</dt><dd class="font-semibold">{{ $profile->organization ?: 'Not Specified' }}</dd></div>
-        @if (filled($profile->location))
-            <div class="flex flex-col gap-1"><dt class="text-muted">City</dt><dd class="font-semibold">{{ $profile->location }}</dd></div>
-        @endif
         @if ($viewerIsMember)
             @if (filled($user->email))
                 <div class="flex flex-col gap-1"><dt class="text-muted">Email</dt><dd class="font-semibold"><a href="mailto:{{ $user->email }}">{{ $user->email }}</a></dd></div>

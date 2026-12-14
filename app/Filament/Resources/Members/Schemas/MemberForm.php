@@ -4,8 +4,6 @@ namespace App\Filament\Resources\Members\Schemas;
 
 use App\Actions\RegisterMember;
 use App\Enums\Degree;
-use App\Enums\Sector;
-use App\Enums\Specialization;
 use App\Models\MemberProfile;
 use App\Models\MembershipPlan;
 use App\Models\User;
@@ -113,7 +111,7 @@ class MemberForm
                         Select::make('degree')
                             ->label('Degree Earned')
                             ->placeholder('Select Your Degree')
-                            ->options(fn (?string $state): array => self::withCurrentOption(
+                            ->options(fn (?string $state): array => RegisterMember::withSavedOption(
                                 RegisterMember::degreeOptions(),
                                 $state,
                                 fn (string $value): string => Degree::tryFrom($value)?->getLabel() ?? $value,
@@ -123,8 +121,8 @@ class MemberForm
                             ->label('Passing Year')
                             ->helperText('(As Mentioned on Your Certificate)')
                             ->placeholder('Select Passing Year')
-                            ->options(fn (?string $state): array => self::withCurrentOption(
-                                collect(RegisterMember::passingYears())->mapWithKeys(fn (int $year): array => [(string) $year => (string) $year])->all(),
+                            ->options(fn (?string $state): array => RegisterMember::withSavedOption(
+                                RegisterMember::passingYearOptions(),
                                 $state,
                             ))
                             ->required(),
@@ -137,23 +135,13 @@ class MemberForm
                     ]),
 
                 Section::make('Additional Details')
-                    ->description('Other profile details. Members can change everything here except the student ID from their portal profile.')
+                    ->description('Other profile details. Members can change these from their portal profile too.')
                     ->relationship('profile')
                     ->collapsed()
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
-                        TextInput::make('student_id')
-                            ->label('Student ID')
-                            ->maxLength(50),
                         TextInput::make('hall')
-                            ->maxLength(255),
-                        Select::make('specialization')
-                            ->options(Specialization::class),
-                        Select::make('sector')
-                            ->options(Sector::class),
-                        TextInput::make('location')
-                            ->label('City / Location')
                             ->maxLength(255),
                         Toggle::make('show_in_directory')
                             ->label('Show in member directory'),
@@ -163,23 +151,6 @@ class MemberForm
                             ->label('Receives newsletter'),
                     ]),
             ]);
-    }
-
-    /**
-     * Keep a saved value selectable even when it is not one of the registration choices,
-     * such as an older "1999-00" batch or the current-student degree.
-     *
-     * @param  array<int|string, string>  $options
-     * @param  (callable(string): string)|null  $label
-     * @return array<int|string, string>
-     */
-    private static function withCurrentOption(array $options, ?string $current, ?callable $label = null): array
-    {
-        if (blank($current) || array_key_exists($current, $options)) {
-            return $options;
-        }
-
-        return [$current => $label ? $label($current) : $current] + $options;
     }
 
     /**

@@ -67,7 +67,7 @@ class PayStationGateway
                 'cust_name' => $customer['name'] ?? $user->name ?? 'Donor',
                 'cust_phone' => $customer['phone'] ?? $user?->profile->phone ?? 'N/A',
                 'cust_email' => $customer['email'] ?? $user->email ?? config('mail.from.address'),
-                'cust_address' => $user?->profile->address ?? $user?->profile->location ?? 'N/A',
+                'cust_address' => $user?->profile->address ?? 'N/A',
                 'callback_url' => route('payments.paystation.callback'),
                 'checkout_items' => Str::limit($payable->paymentDescription(), 100, ''),
             ]);

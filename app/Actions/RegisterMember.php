@@ -46,6 +46,33 @@ class RegisterMember
     }
 
     /**
+     * Passing years as select options, year => label.
+     *
+     * @return array<int, string>
+     */
+    public static function passingYearOptions(): array
+    {
+        return collect(self::passingYears())->mapWithKeys(fn (int $year): array => [$year => (string) $year])->all();
+    }
+
+    /**
+     * Keep a saved value selectable even when it is not one of the registration choices,
+     * such as an older "1999-00" batch or the current-student degree.
+     *
+     * @param  array<int|string, string>  $options
+     * @param  (callable(string): string)|null  $label
+     * @return array<int|string, string>
+     */
+    public static function withSavedOption(array $options, ?string $current, ?callable $label = null): array
+    {
+        if (blank($current) || array_key_exists($current, $options)) {
+            return $options;
+        }
+
+        return [$current => $label ? $label($current) : $current] + $options;
+    }
+
+    /**
      * @param  array<string, mixed>  $input
      *
      * @throws ValidationException

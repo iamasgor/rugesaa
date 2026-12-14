@@ -3,8 +3,6 @@
 namespace App\Models;
 
 use App\Enums\Degree;
-use App\Enums\Sector;
-use App\Enums\Specialization;
 use Database\Factories\MemberProfileFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,13 +19,9 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $photo_path
  * @property Degree $degree
  * @property string $batch
- * @property string|null $student_id
  * @property string|null $hall
- * @property Specialization|null $specialization
  * @property string|null $position
  * @property string|null $organization
- * @property Sector|null $sector
- * @property string|null $location
  * @property string|null $address
  * @property bool $mentor_opt_in
  * @property bool $show_in_directory
@@ -36,8 +30,8 @@ use Illuminate\Support\Facades\Storage;
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'phone', 'photo_path', 'degree', 'batch', 'student_id', 'hall', 'specialization',
-    'position', 'organization', 'sector', 'location', 'address', 'mentor_opt_in', 'show_in_directory', 'newsletter_opt_in',
+    'phone', 'photo_path', 'degree', 'batch', 'hall',
+    'position', 'organization', 'address', 'mentor_opt_in', 'show_in_directory', 'newsletter_opt_in',
 ])]
 class MemberProfile extends Model
 {
@@ -51,8 +45,6 @@ class MemberProfile extends Model
     {
         return [
             'degree' => Degree::class,
-            'specialization' => Specialization::class,
-            'sector' => Sector::class,
             'mentor_opt_in' => 'boolean',
             'show_in_directory' => 'boolean',
             'newsletter_opt_in' => 'boolean',

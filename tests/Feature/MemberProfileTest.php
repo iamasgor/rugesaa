@@ -1,7 +1,6 @@
 <?php
 
-use App\Enums\Sector;
-use App\Enums\Specialization;
+use App\Enums\Degree;
 use App\Models\MemberProfile;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -13,12 +12,12 @@ use Illuminate\Support\Facades\Storage;
 function profileUpdate(array $overrides = []): array
 {
     return array_merge([
+        'name' => 'Nusrat Jahan',
+        'batch' => '2009',
+        'degree' => 'ms',
         'phone' => '+8801712345678',
         'position' => 'Senior GIS Analyst',
         'organization' => 'CEGIS',
-        'sector' => 'development',
-        'location' => 'Dhaka, Bangladesh',
-        'specialization' => 'climate_change',
         'hall' => 'Shahid Ziaur Rahman Hall',
         'show_in_directory' => '0',
         'mentor_opt_in' => '1',
@@ -27,7 +26,7 @@ function profileUpdate(array $overrides = []): array
 }
 
 test('members can update their work details and privacy settings', function () {
-    $profile = MemberProfile::factory()->create(['show_in_directory' => true, 'batch' => '2008-09']);
+    $profile = MemberProfile::factory()->create(['show_in_directory' => true]);
 
     $this->actingAs($profile->user)
         ->put(route('profile.update'), profileUpdate())
@@ -37,21 +36,49 @@ test('members can update their work details and privacy settings', function () {
     $profile->refresh();
 
     expect($profile->position)->toBe('Senior GIS Analyst')
-        ->and($profile->sector)->toBe(Sector::Development)
+        ->and($profile->organization)->toBe('CEGIS')
         ->and($profile->show_in_directory)->toBeFalse()
-        ->and($profile->mentor_opt_in)->toBeTrue()
-        ->and($profile->batch)->toBe('2008-09');
+        ->and($profile->mentor_opt_in)->toBeTrue();
 });
 
-test('members cannot change their verified batch or student id', function () {
-    $profile = MemberProfile::factory()->create(['batch' => '2008-09', 'student_id' => '0812345']);
+test('members can correct their name, passing year and degree', function () {
+    $profile = MemberProfile::factory()->create(['batch' => '2008', 'degree' => Degree::BscHons]);
 
     $this->actingAs($profile->user)
-        ->put(route('profile.update'), profileUpdate(['batch' => '1990-91', 'student_id' => '999']));
+        ->put(route('profile.update'), profileUpdate(['name' => 'Nusrat Jahan Mitu', 'batch' => '2010', 'degree' => 'phd']))
+        ->assertSessionHasNoErrors();
 
     expect($profile->fresh())
-        ->batch->toBe('2008-09')
-        ->student_id->toBe('0812345');
+        ->batch->toBe('2010')
+        ->degree->toBe(Degree::Phd)
+        ->and($profile->user->fresh()->name)->toBe('Nusrat Jahan Mitu');
+});
+
+test('a saved older batch and the current-student degree can be kept', function () {
+    $profile = MemberProfile::factory()->create(['batch' => '1999-00', 'degree' => Degree::CurrentStudent]);
+
+    $this->actingAs($profile->user)
+        ->get(route('profile.edit'))
+        ->assertOk()
+        ->assertSee(['value="1999-00"', 'Currently a student'], false);
+
+    $this->actingAs($profile->user)
+        ->put(route('profile.update'), profileUpdate(['batch' => '1999-00', 'degree' => 'current_student']))
+        ->assertSessionHasNoErrors();
+
+    expect($profile->fresh())
+        ->batch->toBe('1999-00')
+        ->degree->toBe(Degree::CurrentStudent);
+});
+
+test('the passing year and degree must come from the lists', function () {
+    $profile = MemberProfile::factory()->create(['batch' => '2008']);
+
+    $this->actingAs($profile->user)
+        ->put(route('profile.update'), profileUpdate(['batch' => '1900', 'degree' => 'diploma', 'name' => '']))
+        ->assertSessionHasErrors(['batch', 'degree', 'name']);
+
+    expect($profile->fresh()->batch)->toBe('2008');
 });
 
 test('a new photo replaces and deletes the old one', function () {
@@ -81,14 +108,14 @@ test('members can remove their photo', function () {
     Storage::disk('public')->assertMissing($old);
 });
 
-test('the profile page shows the verified record read-only', function () {
-    $profile = MemberProfile::factory()->create(['batch' => '2008-09']);
+test('the profile page has editable name, passing year and degree but no removed fields', function () {
+    $profile = MemberProfile::factory()->create();
 
     $this->actingAs($profile->user)
         ->get(route('profile.edit'))
         ->assertOk()
-        ->assertSee('2008-09')
-        ->assertDontSee('name="batch"', false);
+        ->assertSee(['name="name"', 'name="batch"', 'name="degree"'], false)
+        ->assertDontSee(['name="student_id"', 'name="sector"', 'name="location"', 'name="specialization"'], false);
 });
 
 test('accounts without a profile are sent back to the portal', function () {
@@ -103,32 +130,4 @@ test('members cannot rename themselves through fortify', function () {
     $this->actingAs($user)
         ->put('/user/profile-information', ['name' => 'Changed', 'email' => $user->email])
         ->assertNotFound();
-});
-
-test('the profile page neither shows nor accepts a student id', function () {
-    $profile = MemberProfile::factory()->create(['student_id' => null, 'specialization' => null]);
-
-    $this->actingAs($profile->user)
-        ->get(route('profile.edit'))
-        ->assertOk()
-        ->assertDontSee('name="student_id"', false)
-        ->assertDontSee('Student ID');
-
-    $this->actingAs($profile->user)
-        ->put(route('profile.update'), profileUpdate(['student_id' => '0812345', 'specialization' => 'climate_change']))
-        ->assertRedirect(route('profile.edit'));
-
-    expect($profile->fresh())
-        ->student_id->toBeNull()
-        ->specialization->toBe(Specialization::ClimateChange);
-});
-
-test('specialization can be left empty on the profile', function () {
-    $profile = MemberProfile::factory()->create();
-
-    $this->actingAs($profile->user)
-        ->put(route('profile.update'), profileUpdate(['specialization' => '']))
-        ->assertSessionHasNoErrors();
-
-    expect($profile->fresh()->specialization)->toBeNull();
 });
