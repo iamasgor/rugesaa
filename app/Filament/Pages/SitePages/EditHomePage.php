@@ -8,8 +8,10 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 
 class EditHomePage extends EditSitePage
@@ -40,6 +42,16 @@ class EditHomePage extends EditSitePage
     protected function formComponents(): array
     {
         return [
+            Section::make('Announcement bar')
+                ->description('A thin notice above the hero, such as "site under construction". Turn it off to hide it.')
+                ->schema([
+                    Toggle::make('announcement.enabled')->label('Show the announcement bar')->live(),
+                    TextInput::make('announcement.message')
+                        ->label('Message')
+                        ->maxLength(160)
+                        ->required(fn (Get $get): bool => (bool) $get('announcement.enabled')),
+                ]),
+
             Section::make('Hero')
                 ->description('The large photo banner at the top of the page.')
                 ->columns(2)

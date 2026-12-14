@@ -102,6 +102,10 @@ enum SitePage: string
                 ],
             ],
             self::Home => [
+                'announcement' => [
+                    'enabled' => true,
+                    'message' => "We're still building this site — more is coming soon.",
+                ],
                 'hero' => [
                     'eyebrow' => 'Since 1955 · 24.3715° N, 88.6364° E',
                     'title' => 'Stay on the map.',
@@ -119,7 +123,7 @@ enum SitePage: string
                     'eyebrow' => 'Get involved',
                     'title' => 'Three ways to stay connected',
                     'items' => [
-                        ['title' => 'Find your batchmates', 'body' => 'Search former classmates by batch, specialization, profession or location.', 'cta' => 'Search directory'],
+                        ['title' => 'Find your batchmates', 'body' => 'Search former classmates by name, batch, profession or workplace.', 'cta' => 'Search directory'],
                         ['title' => 'Attend an event', 'body' => 'Reunions, webinars and field days on one calendar, with online registration.', 'cta' => 'Find events'],
                         ['title' => 'Become a member', 'body' => 'Register once, get verified by the committee and unlock the members portal.', 'cta' => 'Register'],
                     ],

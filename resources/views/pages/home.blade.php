@@ -12,6 +12,15 @@
 @endphp
 
 <x-layouts.site active="home">
+    @if (($content['announcement']['enabled'] ?? false) && filled($content['announcement']['message'] ?? null))
+        <div role="status" class="bg-amber text-ink">
+            <p class="mx-auto flex max-w-7xl items-center justify-center gap-2.5 px-4 py-2.5 text-center text-[15px] font-semibold sm:px-8">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg>
+                {{ $content['announcement']['message'] }}
+            </p>
+        </div>
+    @endif
+
     <section aria-labelledby="hero-title" class="relative flex min-h-[660px] items-end overflow-hidden bg-forest text-paper">
         <img src="{{ App\Enums\SitePage::imageUrl($hero['image'], 'images/hero.jpg') }}" alt=""" class="absolute inset-0 size-full object-cover object-[center_58%]">
         <div aria-hidden="true" class="absolute inset-0 bg-[linear-gradient(90deg,rgba(16,41,31,0.9)_0%,rgba(16,41,31,0.72)_42%,rgba(16,41,31,0.12)_78%)] lg:bg-[linear-gradient(110deg,rgba(16,41,31,0.94)_0%,rgba(16,41,31,0.86)_50%,rgba(29,67,55,0.8)_100%)]"></div>
