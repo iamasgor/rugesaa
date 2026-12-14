@@ -1,10 +1,9 @@
 <?php
 
-use App\Enums\Sector;
-use App\Enums\Specialization;
 use App\Models\MemberProfile;
 use App\Models\Membership;
 use App\Models\User;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
 /**
@@ -48,14 +47,6 @@ test('guests must log in to see the directory', function () {
     $this->get(route('directory'))->assertRedirect(route('login'));
 });
 
-test('the directory component refuses members who are not active', function () {
-    $membership = Membership::factory()->pendingVerification()->create();
-
-    $this->actingAs($membership->user);
-
-    Livewire::test('member-directory')->assertForbidden();
-});
-
 test('only active members who opted in are listed', function () {
     $viewer = activeMember('Viewer Member');
     activeMember('Listed Member');
@@ -65,79 +56,56 @@ test('only active members who opted in are listed', function () {
     Membership::factory()->pendingVerification()->for($pending)->create();
     MemberProfile::factory()->for($pending)->create();
 
-    $this->actingAs($viewer);
-
-    Livewire::test('member-directory')
+    $this->actingAs($viewer)
+        ->get(route('directory'))
         ->assertSee('Listed Member')
         ->assertDontSee('Hidden Member')
         ->assertDontSee('Pending Member');
 });
 
-test('private contact details are never shown in the directory', function () {
-    $viewer = activeMember('Viewer Member');
-    $other = activeMember('Other Member', ['phone' => '+8801711000222', 'student_id' => 'SID-998877']);
+test('the directory uses the same table, filters and profile modal as the home page', function () {
+    activeMember('Tasnim Chowdhury', ['position' => 'Hydrologist', 'organization' => 'CEGIS']);
 
-    $this->actingAs($viewer);
+    $this->actingAs(activeMember('Viewer Member'))
+        ->get(route('directory'))
+        ->assertOk()
+        ->assertSee(['Select Passing Year', 'All Membership Types'])
+        ->assertSeeInOrder(['Passing Year', 'Profession', 'Workplace', 'Membership', 'Tasnim Chowdhury', 'Hydrologist', 'CEGIS', 'View Profile']);
+});
 
-    Livewire::test('member-directory')
+test('the directory shows mobile numbers to members but never the address', function () {
+    activeMember('Other Member', ['phone' => '+8801711000222', 'address' => 'House 9, Road 2']);
+
+    $this->actingAs(activeMember('Viewer Member'))
+        ->get(route('directory'))
         ->assertSee('Other Member')
-        ->assertDontSee('+8801711000222')
-        ->assertDontSee('SID-998877')
-        ->assertDontSee($other->email);
+        ->assertSee('+8801711000222')
+        ->assertSee('href="tel:+8801711000222"', false)
+        ->assertDontSee('House 9, Road 2');
 });
 
-test('members can search by name, organization or city', function (string $search) {
-    $this->actingAs(activeMember('Viewer Member', ['organization' => 'Nowhere Ltd', 'location' => 'Sylhet']));
-    activeMember('Tasnim Chowdhury', ['organization' => 'CEGIS', 'location' => 'Toronto, Canada']);
-    activeMember('Rakib Hasan', ['organization' => 'BRAC', 'location' => 'Dhaka, Bangladesh']);
+test('the home page never shows mobile numbers, even to members', function () {
+    activeMember('Other Member', ['phone' => '+8801711000222']);
 
-    Livewire::test('member-directory')
-        ->set('search', $search)
-        ->assertSee('Tasnim Chowdhury')
-        ->assertDontSee('Rakib Hasan');
-})->with(['tasnim', 'CEGIS', 'Toronto']);
-
-test('members can filter by batch decade, specialization, sector and mentoring', function () {
-    $this->actingAs(activeMember('Viewer Member', ['batch' => '1985-86']));
-    activeMember('Match Member', [
-        'batch' => '2008-09',
-        'specialization' => Specialization::GisRemoteSensing,
-        'sector' => Sector::Development,
-        'mentor_opt_in' => true,
-    ]);
-    activeMember('Wrong Decade', ['batch' => '1998-99', 'specialization' => Specialization::GisRemoteSensing, 'sector' => Sector::Development, 'mentor_opt_in' => true]);
-    activeMember('Wrong Sector', ['batch' => '2009-10', 'specialization' => Specialization::GisRemoteSensing, 'sector' => Sector::Government, 'mentor_opt_in' => true]);
-    activeMember('Not Mentoring', ['batch' => '2005-06', 'specialization' => Specialization::GisRemoteSensing, 'sector' => Sector::Development, 'mentor_opt_in' => false]);
-
-    Livewire::test('member-directory')
-        ->set('decade', '2000')
-        ->set('specialization', Specialization::GisRemoteSensing->value)
-        ->set('sector', Sector::Development->value)
-        ->set('mentorsOnly', true)
-        ->assertSee('Match Member')
-        ->assertDontSee('Wrong Decade')
-        ->assertDontSee('Wrong Sector')
-        ->assertDontSee('Not Mentoring')
-        ->call('clearFilters')
-        ->assertSee('Wrong Decade')
-        ->assertSee('Not Mentoring');
+    $this->actingAs(activeMember('Viewer Member'))
+        ->get(route('home'))
+        ->assertSee('Other Member')
+        ->assertDontSee('+8801711000222');
 });
+
+test('the phone setting cannot be switched on from the browser', function () {
+    $this->actingAs(activeMember('Viewer Member'));
+
+    Livewire::test('alumni-network')->set('showPhone', true);
+})->throws(CannotUpdateLockedPropertyException::class);
 
 test('the home page search box carries the keyword into the directory', function () {
     $this->actingAs(activeMember('Viewer Member'));
     activeMember('Tasnim Chowdhury');
+    activeMember('Rakib Hasan');
 
     $this->get(route('directory', ['search' => 'Tasnim']))
         ->assertOk()
         ->assertSee('Tasnim Chowdhury')
-        ->assertDontSee('Viewer Member</h3>', false);
-});
-
-test('members without a student id or specialization still appear in the directory', function () {
-    activeMember('Arif Hasan', ['student_id' => null, 'specialization' => null]);
-
-    $this->actingAs(activeMember('Nusrat Jahan'))
-        ->get(route('directory'))
-        ->assertOk()
-        ->assertSee('Arif Hasan');
+        ->assertDontSee('Rakib Hasan');
 });

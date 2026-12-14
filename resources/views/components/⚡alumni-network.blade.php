@@ -5,12 +5,14 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 /**
- * The public alumni list on the home page. Everyone sees name, passing year, member ID, work,
- * city and membership; email and full address are shown to logged-in members only.
+ * The alumni list on the home page and the members' directory. Everyone sees name, passing year,
+ * profession, workplace and membership. Members see the mobile number on the directory page,
+ * and the email in the "View profile" modal.
  * Only members with a current membership who chose to appear in the directory are listed.
  */
 new class extends Component {
@@ -26,6 +28,12 @@ new class extends Component {
     ];
 
     public string $search = '';
+
+    /**
+     * Set by the members' directory page to list mobile numbers; the home page leaves it off.
+     */
+    #[Locked]
+    public bool $showPhone = false;
 
     public string $year = '';
 
@@ -77,6 +85,12 @@ new class extends Component {
     public function viewerIsMember(): bool
     {
         return (bool) Auth::user()?->hasMemberAccess();
+    }
+
+    #[Computed]
+    public function showsPhone(): bool
+    {
+        return $this->showPhone && $this->viewerIsMember;
     }
 
     /**
@@ -187,12 +201,12 @@ new class extends Component {
             <table class="w-full min-w-[960px] text-left">
                 <thead class="border-b border-line bg-[#F7F8F4] text-xs font-bold tracking-[0.08em] whitespace-nowrap text-muted uppercase">
                     <tr>
-                        <th scope="col" class="px-6 py-4">Alumni Member</th>
-                        <th scope="col" class="px-4 py-4">Passing Year</th>
-                        <th scope="col" class="px-4 py-4">Professional Details</th>
-                        <th scope="col" class="min-w-[300px] px-4 py-4">Address</th>
-                        <th scope="col" class="px-4 py-4">Membership</th>
-                        <th scope="col" class="px-6 py-4 text-right">Action</th>
+                        <th scope="col" class="px-6 py-3">Alumni Member</th>
+                        <th scope="col" class="px-4 py-3">Passing Year</th>
+                        <th scope="col" class="px-4 py-3">Profession</th>
+                        <th scope="col" class="px-4 py-3">Workplace</th>
+                        <th scope="col" class="px-4 py-3">Membership</th>
+                        <th scope="col" class="px-6 py-3 text-right">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -200,53 +214,53 @@ new class extends Component {
                         @php
                             $user = $profile->user;
                             $membershipType = $this->membershipType($profile);
-                            $location = $this->viewerIsMember ? ($profile->address ?: $profile->location) : $profile->location;
                         @endphp
                         <tr wire:key="alumni-{{ $profile->id }}" class="border-b border-line last:border-b-0">
-                            <td class="px-6 py-5">
-                                <div class="flex items-center gap-4">
+                            <td class="px-6 py-3">
+                                <div class="flex items-center gap-3">
                                     @if ($profile->photoUrl())
-                                        <img src="{{ $profile->photoUrl() }}" alt="" loading="lazy" class="size-14 shrink-0 rounded-full bg-paper-dim object-cover">
+                                        <img src="{{ $profile->photoUrl() }}" alt="" loading="lazy" class="size-10 shrink-0 rounded-full bg-paper-dim object-cover">
                                     @else
-                                        <span aria-hidden="true" class="flex size-14 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-forest to-[#3E9B78] text-xl font-extrabold text-paper">{{ Str::upper(Str::substr($user->name, 0, 1)) }}</span>
+                                        <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-forest to-[#3E9B78] text-base font-extrabold text-paper">{{ Str::upper(Str::substr($user->name, 0, 1)) }}</span>
                                     @endif
                                     <div class="flex min-w-0 flex-col gap-0.5">
-                                        <span class="text-[17px] leading-snug font-bold">{{ $user->name }}</span>
-                                        @if ($this->viewerIsMember && $user->email)
-                                            <span class="truncate text-sm text-muted">{{ $user->email }}</span>
+                                        <span class="text-[16px] leading-snug font-bold">{{ $user->name }}</span>
+                                        @if ($this->showsPhone && filled($profile->phone))
+                                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $profile->phone) }}" class="flex items-center gap-1.5 text-sm text-muted no-underline hover:text-forest">
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"></path></svg>
+                                                {{ $profile->phone }}
+                                            </a>
                                         @endif
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-4 py-5">
-                                <span class="inline-flex items-center gap-1.5 rounded-md border border-line bg-[#F7F8F4] px-3 py-1.5 text-[15px] font-bold whitespace-nowrap">
+                            <td class="px-4 py-3">
+                                <span class="inline-flex items-center gap-1.5 rounded-md border border-line bg-[#F7F8F4] px-2.5 py-1 text-sm font-bold whitespace-nowrap">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>
                                     {{ substr($profile->batch, 0, 4) }}
                                 </span>
                             </td>
-                            <td class="px-4 py-5">
-                                <div class="flex flex-col gap-1">
-                                    <span class="text-[16px] font-bold">{{ $profile->position ?: 'Not Specified' }}</span>
-                                    <span class="flex items-start gap-1.5 text-sm text-muted">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="mt-0.5 shrink-0"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4h2a2 2 0 0 1 2 2v10h-6v-4h-4v4zm4-14v2h2V7zm4 0v2h2V7zm-4 4v2h2v-2zm4 0v2h2v-2z"></path></svg>
-                                        {{ $profile->organization ?: 'Not Specified' }}
-                                    </span>
-                                </div>
+                            <td class="max-w-[280px] px-4 py-3">
+                                @if (filled($profile->position))
+                                    <span class="text-[15px] font-bold">{{ $profile->position }}</span>
+                                @else
+                                    <span class="text-sm text-muted">—</span>
+                                @endif
                             </td>
-                            <td class="min-w-[300px] max-w-[420px] px-4 py-5">
-                                @if (filled($location))
+                            <td class="max-w-[320px] px-4 py-3">
+                                @if (filled($profile->organization))
                                     <span class="flex items-start gap-1.5 text-[15px] leading-relaxed text-body">
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="#C0392B" aria-hidden="true" class="mt-1 shrink-0"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5"></path></svg>
-                                        {{ $location }}
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="mt-1 shrink-0 text-muted"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4h2a2 2 0 0 1 2 2v10h-6v-4h-4v4zm4-14v2h2V7zm4 0v2h2V7zm-4 4v2h2v-2zm4 0v2h2v-2z"></path></svg>
+                                        {{ $profile->organization }}
                                     </span>
                                 @else
                                     <span class="text-sm text-muted">—</span>
                                 @endif
                             </td>
-                            <td class="px-4 py-5">
+                            <td class="px-4 py-3">
                                 @if ($membershipType)
                                     <span @class([
-                                        'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-bold whitespace-nowrap',
+                                        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-bold whitespace-nowrap',
                                         'border-[#F2D58A] bg-[#FDF3D7] text-[#8C4A0B]' => $membershipType['badge'] === 'Lifetime',
                                         'border-[#B9DCCB] bg-[#E6F4EC] text-forest' => $membershipType['badge'] === 'General',
                                         'border-[#C9D6F0] bg-[#EAF0FB] text-[#2C4A85]' => $membershipType['badge'] === 'Youth',
@@ -258,8 +272,8 @@ new class extends Component {
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-6 py-5 text-right">
-                                <a href="{{ route('alumni.show', $profile) }}" wire:click.prevent="showProfile({{ $profile->id }})" wire:loading.class="opacity-60" wire:target="showProfile({{ $profile->id }})" class="inline-flex items-center gap-2 rounded-lg border border-[#B9DCCB] bg-[#EEF8F2] px-4 py-2.5 text-[15px] font-bold whitespace-nowrap text-forest no-underline hover:bg-[#DDF0E5] hover:text-forest">
+                            <td class="px-6 py-3 text-right">
+                                <a href="{{ route('alumni.show', $profile) }}" wire:click.prevent="showProfile({{ $profile->id }})" wire:loading.class="opacity-60" wire:target="showProfile({{ $profile->id }})" class="inline-flex items-center gap-2 rounded-lg border border-[#B9DCCB] bg-[#EEF8F2] px-3.5 py-1.5 text-sm font-bold whitespace-nowrap text-forest no-underline hover:bg-[#DDF0E5] hover:text-forest">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="12" r="2"></circle><path d="M14 10h4M14 14h3"></path></svg>
                                     View Profile
                                 </a>

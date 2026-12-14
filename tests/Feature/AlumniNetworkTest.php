@@ -23,25 +23,28 @@ test('the home page shows the alumni directory instead of member benefits', func
         ->assertOk()
         ->assertSee('Alumni Directory', false)
         ->assertDontSee('Your network works for you')
-        ->assertSeeInOrder(['Passing Year', 'Professional Details', 'Address', 'Membership', 'Latifur Rahman', '1990', 'Professor', 'Rajshahi University', 'Lifetime', 'View Profile'])
+        ->assertSeeInOrder(['Passing Year', 'Profession', 'Workplace', 'Membership', 'Latifur Rahman', '1990', 'Professor', 'Rajshahi University', 'Lifetime', 'View Profile'])
         ->assertDontSee('LM1990001');
 });
 
-test('guests do not see email or address, members do', function () {
-    networkMember('Ahsan Ali', 'GM', '1981', ['location' => 'Dhaka', 'address' => 'House 47, Road 5, Nikunjo'], ['email' => 'ahsan@example.com']);
+test('the list never shows email or address; the profile modal shows email to members', function () {
+    $profile = networkMember('Ahsan Ali', 'GM', '1981', ['address' => 'House 47, Road 5, Nikunjo'], ['email' => 'ahsan@example.com']);
 
     Livewire::test('alumni-network')
         ->assertSee('Ahsan Ali')
-        ->assertSee('Dhaka')
         ->assertDontSee('ahsan@example.com')
-        ->assertDontSee('House 47');
+        ->assertDontSee('House 47')
+        ->call('showProfile', $profile->id)
+        ->assertDontSee('ahsan@example.com');
 
     $viewer = User::factory()->create();
     Membership::factory()->for($viewer)->active()->create();
 
     Livewire::actingAs($viewer)->test('alumni-network')
-        ->assertSee('ahsan@example.com')
-        ->assertSee('House 47, Road 5, Nikunjo');
+        ->assertDontSee('ahsan@example.com')
+        ->assertDontSee('House 47')
+        ->call('showProfile', $profile->id)
+        ->assertSee('ahsan@example.com');
 });
 
 test('only current members who chose to be listed appear', function () {
