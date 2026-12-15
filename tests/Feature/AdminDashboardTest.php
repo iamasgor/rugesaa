@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Resources\Payments\Pages\ListPayments;
+use App\Filament\Resources\Payments\PaymentResource;
 use App\Filament\Widgets\EventInventory;
 use App\Filament\Widgets\LatestTransactions;
 use App\Filament\Widgets\RevenueChart;
@@ -13,6 +14,7 @@ use App\Models\Membership;
 use App\Models\MembershipPlan;
 use App\Models\Payment;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -74,4 +76,20 @@ test('transactions can be filtered by status tabs', function () {
         ->set('activeTab', 'paid')
         ->assertCanSeeTableRecords([$paid])
         ->assertCanNotSeeTableRecords([$pending]);
+});
+
+test('transactions open in a modal, from the transactions list and the dashboard', function (string $component) {
+    $payment = Payment::factory()->paid()->create(['tran_id' => 'INV-20260101-0001', 'amount' => 2500]);
+
+    Livewire::test($component)
+        ->mountTableAction('view', $payment)
+        ->assertActionMounted(TestAction::make('view')->table($payment))
+        ->assertMountedActionModalSee(['Transaction INV-20260101-0001', 'PayStation transaction ID', 'BDT 2,500']);
+})->with([
+    'transactions list' => ListPayments::class,
+    'latest transactions widget' => LatestTransactions::class,
+]);
+
+test('transactions have no separate view page', function () {
+    expect(PaymentResource::hasPage('view'))->toBeFalse();
 });

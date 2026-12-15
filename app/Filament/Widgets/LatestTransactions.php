@@ -3,8 +3,11 @@
 namespace App\Filament\Widgets;
 
 use App\Filament\Resources\Payments\PaymentResource;
+use App\Filament\Resources\Payments\Schemas\PaymentInfolist;
 use App\Models\Payment;
 use Filament\Actions\Action;
+use Filament\Actions\ViewAction;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -50,7 +53,13 @@ class LatestTransactions extends TableWidget
                     ->label('When')
                     ->since(),
             ])
-            ->recordUrl(fn (Payment $record): string => PaymentResource::getUrl('view', ['record' => $record]))
+            ->recordActions([
+                ViewAction::make()
+                    ->hiddenLabel()
+                    ->modalHeading(fn (Payment $record): string => 'Transaction '.$record->tran_id)
+                    ->schema(fn (Schema $schema): Schema => PaymentInfolist::configure($schema)),
+            ])
+            ->recordAction('view')
             ->headerActions([
                 Action::make('viewAll')
                     ->label('View all')

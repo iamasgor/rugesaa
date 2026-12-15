@@ -86,7 +86,8 @@ class PaymentsTable
                     ->columnSpanFull(),
             ])
             ->recordActions([
-                ViewAction::make(),
+                ViewAction::make()
+                    ->modalHeading(fn (Payment $record): string => 'Transaction '.$record->tran_id),
             ]);
     }
 }
