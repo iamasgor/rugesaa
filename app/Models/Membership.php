@@ -202,11 +202,12 @@ class Membership extends Model implements Payable
     }
 
     /**
-     * Activate a verified membership; the committee may backdate it when entering an existing member.
+     * Activate a verified membership; the committee may backdate it when entering an existing member,
+     * and may hold back the login details of a member who has no password yet.
      */
-    public function approve(User $admin, ?CarbonInterface $startsAt = null): void
+    public function approve(User $admin, ?CarbonInterface $startsAt = null, bool $sendLoginDetails = true): void
     {
-        $this->activate(startsAt: $startsAt ?? now(), verifiedBy: $admin);
+        $this->activate(startsAt: $startsAt ?? now(), verifiedBy: $admin, sendLoginDetails: $sendLoginDetails);
     }
 
     /**
@@ -224,7 +225,7 @@ class Membership extends Model implements Payable
         $this->activate(startsAt: $startsAt, verifiedBy: null);
     }
 
-    private function activate(CarbonInterface $startsAt, ?User $verifiedBy): void
+    private function activate(CarbonInterface $startsAt, ?User $verifiedBy, bool $sendLoginDetails = true): void
     {
         $this->forceFill([
             'status' => MembershipStatus::Active,
@@ -239,7 +240,7 @@ class Membership extends Model implements Payable
         $accounts->issueNumber($this->user, $this->plan);
 
         // Members who registered without a password get their login details now.
-        if ($this->user->password === null) {
+        if ($sendLoginDetails && $this->user->password === null) {
             $accounts->sendLoginDetails($this->user);
         }
 

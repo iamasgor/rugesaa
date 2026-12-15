@@ -7,6 +7,7 @@ use App\Enums\Degree;
 use App\Models\MemberProfile;
 use App\Models\MembershipPlan;
 use App\Models\User;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
@@ -155,7 +156,7 @@ class MemberForm
 
     /**
      * The same fields, labels and choices as the public membership registration form.
-     * The member gets their member ID and password by SMS and email once it is created.
+     * The member gets their member ID and password by SMS and email once it is created, if the admin asks.
      */
     private static function configureCreate(Schema $schema): Schema
     {
@@ -163,7 +164,7 @@ class MemberForm
             ->columns(2)
             ->components([
                 Section::make('Membership Registration')
-                    ->description('Select the membership category that applies to the member. It is activated immediately, and the member ID and password are sent by SMS and email.')
+                    ->description('Select the membership category that applies to the member. It is activated immediately and a member ID is issued.')
                     ->columnSpanFull()
                     ->schema([
                         Radio::make('membership_plan_id')
@@ -245,6 +246,12 @@ class MemberForm
                             ->label('Current Organization / Workplace')
                             ->maxLength(255),
                     ]),
+
+                Checkbox::make('send_login_details')
+                    ->label('Send login details')
+                    ->helperText('Send the member ID and a new password by SMS and email. Leave unticked to send them later from the member page.')
+                    ->default(true)
+                    ->columnSpanFull(),
             ]);
     }
 

@@ -18,10 +18,10 @@ class CreateMember extends CreateRecord
 
     /**
      * Mirrors the public registration form, but the committee already knows the member: the email
-     * counts as verified and the membership is activated at once, which issues the member ID and
-     * sends it with a generated password by SMS and email.
+     * counts as verified and the membership is activated at once, which issues the member ID and,
+     * when the admin ticks "Send login details", sends it with a generated password by SMS and email.
      *
-     * @param  array{membership_plan_id: int|string, name: string, email?: string|null, phone: string, address?: string|null, photo_path?: string|null, degree: string, passing_year: int|string, position?: string|null, organization?: string|null}  $data
+     * @param  array{membership_plan_id: int|string, name: string, email?: string|null, phone: string, address?: string|null, photo_path?: string|null, degree: string, passing_year: int|string, position?: string|null, organization?: string|null, send_login_details?: bool}  $data
      */
     protected function handleRecordCreation(array $data): Model
     {
@@ -59,7 +59,7 @@ class CreateMember extends CreateRecord
         /** @var User $admin */
         $admin = Auth::user();
 
-        $user->memberships()->sole()->approve($admin);
+        $user->memberships()->sole()->approve($admin, sendLoginDetails: (bool) ($data['send_login_details'] ?? false));
 
         return $user;
     }

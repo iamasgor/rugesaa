@@ -8,6 +8,7 @@ use App\Filament\Resources\Members\Pages\ListMembers;
 use App\Models\MemberProfile;
 use App\Models\MembershipPlan;
 use App\Models\User;
+use App\Notifications\MemberLoginDetails;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -77,6 +78,32 @@ test('an admin enters a member whose membership is activated and who gets login 
         ->and($member->currentMembership->verified_by)->toBe($this->admin->id)
         ->and($member->currentMembership->status)->toBe(MembershipStatus::Active)
         ->and($member->currentMembership->expires_at->toDateString())->toBe('2027-01-01');
+
+    Notification::assertSentTo($member, MemberLoginDetails::class);
+});
+
+test('the send login details box is ticked by default, just above the create button', function () {
+    Livewire::test(CreateMember::class)
+        ->assertFormSet(['send_login_details' => true])
+        ->assertSeeInOrder(['Current Organization / Workplace', 'Send login details', 'Create'], false);
+});
+
+test('an admin can create a member without sending login details', function () {
+    Notification::fake();
+    $plan = MembershipPlan::factory()->create();
+
+    Livewire::test(CreateMember::class)
+        ->fillForm(memberFormData(['membership_plan_id' => $plan->id, 'send_login_details' => false]))
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $member = User::query()->where('email', 'rahima@example.com')->sole();
+
+    expect($member->isActiveMember())->toBeTrue()
+        ->and($member->member_no)->not->toBeNull()
+        ->and($member->password)->toBeNull();
+
+    Notification::assertNotSentTo($member, MemberLoginDetails::class);
 });
 
 test('member entry requires a membership category, a unique email and a unique mobile number', function () {
