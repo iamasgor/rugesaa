@@ -128,16 +128,7 @@ While `SMS_ENABLED=false`, or while the credentials are empty, messages are only
 
 ### Association details
 
-```dotenv
-RUGESAA_EMAIL=info@your-domain.org   # contact form messages are sent here
-RUGESAA_PHONE=...
-RUGESAA_OFFICE_HOURS=...
-RUGESAA_FACEBOOK_URL=...
-RUGESAA_LINKEDIN_URL=...
-RUGESAA_YOUTUBE_URL=...
-```
-
-Admins can override most of these later from **Admin → Website → Contact settings**.
+The association's email, phone, office hours, social links and department office are not set in `.env`. After the first admin signs in, fill them in at **Admin → Contact & social**. Contact form messages are sent to the email entered there, so set it before going live.
 
 After any change to `.env`, run `php artisan optimize` and `php artisan queue:restart`. Running `./deploy.sh` also does both.
 

@@ -213,7 +213,7 @@ enum SitePage: string
     }
 
     /**
-     * Contact details as configured in `config/rugesaa.php` (and `.env`) before an admin saves any.
+     * Contact details from `config/rugesaa.php`, used until an admin saves any.
      *
      * @return array<string, array<string, mixed>>
      */
