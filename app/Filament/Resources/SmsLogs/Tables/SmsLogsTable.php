@@ -55,7 +55,8 @@ class SmsLogsTable
                         ->all()),
             ])
             ->recordActions([
-                ViewAction::make(),
+                ViewAction::make()
+                    ->modalHeading(fn (SmsLog $record): string => 'SMS to '.$record->mobile),
             ]);
     }
 }

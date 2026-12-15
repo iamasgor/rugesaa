@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\SmsLogs;
 
 use App\Filament\Resources\SmsLogs\Pages\ListSmsLogs;
-use App\Filament\Resources\SmsLogs\Pages\ViewSmsLog;
 use App\Filament\Resources\SmsLogs\Schemas\SmsLogInfolist;
 use App\Filament\Resources\SmsLogs\Tables\SmsLogsTable;
 use App\Models\SmsLog;
@@ -49,7 +48,6 @@ class SmsLogResource extends Resource
     {
         return [
             'index' => ListSmsLogs::route('/'),
-            'view' => ViewSmsLog::route('/{record}'),
         ];
     }
 }

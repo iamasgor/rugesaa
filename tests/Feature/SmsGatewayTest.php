@@ -4,7 +4,7 @@ use App\Contracts\SmsSender;
 use App\Enums\SmsStatus;
 use App\Exceptions\SmsException;
 use App\Filament\Resources\SmsLogs\Pages\ListSmsLogs;
-use App\Filament\Resources\SmsLogs\Pages\ViewSmsLog;
+use App\Filament\Resources\SmsLogs\SmsLogResource;
 use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Models\MemberProfile;
@@ -15,6 +15,7 @@ use App\Notifications\MemberLoginDetails;
 use App\Services\Sms\ApiNetSmsSender;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SmsMessenger;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
@@ -154,9 +155,9 @@ test('bangladeshi mobile numbers are normalised', function (string $input, ?stri
     ['abc', null],
 ]);
 
-test('admins see the SMS log and can open an entry', function () {
+test('admins see the SMS log and can open an entry in a modal', function () {
     $this->actingAs(User::factory()->admin()->create());
-    $sent = SmsLog::factory()->create(['recipient_name' => 'Rahima Khatun']);
+    $sent = SmsLog::factory()->create(['recipient_name' => 'Rahima Khatun', 'mobile' => '8801712345678']);
     $failed = SmsLog::factory()->failed()->create();
 
     Livewire::test(ListSmsLogs::class)
@@ -165,9 +166,12 @@ test('admins see the SMS log and can open an entry', function () {
         ->assertCanSeeTableRecords([$failed])
         ->assertCanNotSeeTableRecords([$sent]);
 
-    Livewire::test(ViewSmsLog::class, ['record' => $sent->getRouteKey()])
-        ->assertOk()
-        ->assertSee('Rahima Khatun');
+    Livewire::test(ListSmsLogs::class)
+        ->mountTableAction('view', $sent)
+        ->assertActionMounted(TestAction::make('view')->table($sent))
+        ->assertMountedActionModalSee(['SMS to 8801712345678', 'Rahima Khatun']);
+
+    expect(SmsLogResource::hasPage('view'))->toBeFalse();
 });
 
 test('admins can send a test SMS from the log page', function () {
