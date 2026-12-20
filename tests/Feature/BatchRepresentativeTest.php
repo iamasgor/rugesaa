@@ -35,10 +35,14 @@ test('visitors can search by mobile number however it is typed', function (strin
         ->assertDontSee('Salma Begum');
 })->with(['01711000001', '+8801711000001', '1711-000001', '000001']);
 
-test('an unknown batch shows everyone and an empty search says nothing matched', function () {
+test('a batch without representatives and an empty search say nothing matched', function () {
     BatchRepresentative::factory()->create(['name' => 'Karim Uddin', 'passing_year' => 1998]);
 
-    $this->get(route('representatives', ['year' => 1801]))->assertSee('Karim Uddin');
+    $this->get(route('representatives', ['year' => 1801]))
+        ->assertDontSee('Karim Uddin')
+        ->assertSee('No representative matches your search.');
+
+    $this->get(route('representatives', ['year' => '19']))->assertSee('Karim Uddin');
 
     $this->get(route('representatives', ['phone' => '01999999999']))
         ->assertDontSee('Karim Uddin')
@@ -101,4 +105,17 @@ test('a new search starts again from the first page', function () {
         ->set('year', '2012')
         ->call('applyFilters')
         ->assertSet('paginators.page', 1);
+});
+
+test('the batch can be typed, with batches that have representatives suggested', function () {
+    BatchRepresentative::factory()->create(['name' => 'Karim Uddin', 'passing_year' => 1998]);
+    BatchRepresentative::factory()->create(['name' => 'Salma Begum', 'passing_year' => 2012]);
+
+    Livewire::test('representative-directory')
+        ->assertSeeHtml('list="rep-years"')
+        ->assertSeeHtml('<option value="1998"')
+        ->set('year', ' 2012 ')
+        ->call('applyFilters')
+        ->assertSee('Salma Begum')
+        ->assertDontSee('Karim Uddin');
 });

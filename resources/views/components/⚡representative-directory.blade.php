@@ -47,14 +47,15 @@ new class extends Component {
     }
 
     /**
-     * The chosen passing year, or null when none is chosen or it has no representatives.
+     * The typed passing year, or null when the box is empty or does not hold a four-digit year.
+     * A year without representatives still filters, so the search says nothing matched.
      */
     #[Computed]
     public function selectedYear(): ?int
     {
-        $year = (int) $this->year;
+        $year = trim($this->year);
 
-        return in_array($year, $this->years, true) ? $year : null;
+        return preg_match('/^\d{4}$/', $year) === 1 ? (int) $year : null;
     }
 
     #[Computed]
@@ -88,12 +89,12 @@ new class extends Component {
         </div>
         <div class="flex flex-col gap-1.5">
             <label for="rep-year" class="text-sm font-semibold">Batch (passing year)</label>
-            <select id="rep-year" wire:model="year" class="min-h-12 rounded-xs border border-line-strong bg-white px-2.5 text-base focus:outline-2 focus:outline-offset-1 focus:outline-forest">
-                <option value="">All batches</option>
+            <input id="rep-year" type="text" wire:model="year" list="rep-years" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="All batches" class="min-h-12 rounded-xs border border-line-strong bg-white px-3.5 text-base focus:outline-2 focus:outline-offset-1 focus:outline-forest">
+            <datalist id="rep-years">
                 @foreach ($this->years as $passingYear)
-                    <option value="{{ $passingYear }}" wire:key="rep-year-{{ $passingYear }}">{{ $passingYear }}</option>
+                    <option value="{{ $passingYear }}" wire:key="rep-year-{{ $passingYear }}"></option>
                 @endforeach
-            </select>
+            </datalist>
         </div>
         <div class="flex gap-3">
             <button type="submit" class="flex min-h-12 cursor-pointer items-center gap-2 rounded-xs bg-forest px-6 text-base font-bold text-paper hover:bg-ink">
