@@ -10,6 +10,7 @@ Artisan::command('inspire', function () {
 
 Schedule::command('memberships:expire')->dailyAt('06:00')->withoutOverlapping();
 Schedule::command('payments:reconcile')->everyFifteenMinutes()->withoutOverlapping();
+Schedule::command('model:prune')->dailyAt('03:00');
 
 /*
  * Send queued emails and SMS once a minute, then exit, so no worker stays running and holding

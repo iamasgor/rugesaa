@@ -9,14 +9,20 @@ use App\Models\EventRegistration;
 use App\Models\Membership;
 use App\Models\User;
 use App\Services\PayStationGateway;
+use App\Services\QueueJobRecorder;
 use App\Services\Sms\ApiNetSmsSender;
 use App\Services\Sms\LogSmsSender;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Events\JobExceptionOccurred;
+use Illuminate\Queue\Events\JobFailed;
+use Illuminate\Queue\Events\JobProcessed;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -61,6 +67,19 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('contact', fn (Request $request): Limit => Limit::perHour(5)->by($request->ip()));
         RateLimiter::for('donations', fn (Request $request): Limit => Limit::perHour(10)->by($request->ip()));
+
+        $this->recordQueueJobs();
+    }
+
+    /**
+     * Log every queued job attempt for the admin queue log.
+     */
+    protected function recordQueueJobs(): void
+    {
+        Event::listen(JobProcessing::class, [QueueJobRecorder::class, 'processing']);
+        Event::listen(JobProcessed::class, [QueueJobRecorder::class, 'processed']);
+        Event::listen(JobExceptionOccurred::class, [QueueJobRecorder::class, 'exceptionOccurred']);
+        Event::listen(JobFailed::class, [QueueJobRecorder::class, 'failed']);
     }
 
     /**
