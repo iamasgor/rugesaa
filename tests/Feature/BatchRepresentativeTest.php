@@ -14,7 +14,7 @@ test('the representatives page lists representatives, newest batch first, and is
         ->assertOk()
         ->assertSee('href="'.route('representatives').'"', false)
         ->assertSeeInOrder(['2012', 'Salma Begum', '01811000002', '1998', 'Karim Uddin', '01711000001'])
-        ->assertSee('<option value="2012"', false);
+        ->assertSee('id="rep-year-option-2012"', false);
 });
 
 test('visitors can filter by batch', function () {
@@ -107,14 +107,14 @@ test('a new search starts again from the first page', function () {
         ->assertSet('paginators.page', 1);
 });
 
-test('the batch can be typed, with batches that have representatives suggested', function () {
+test('the batch is picked from a list of batches with representatives, with a search box at the top', function () {
     BatchRepresentative::factory()->create(['name' => 'Karim Uddin', 'passing_year' => 1998]);
     BatchRepresentative::factory()->create(['name' => 'Salma Begum', 'passing_year' => 2012]);
 
     Livewire::test('representative-directory')
-        ->assertSeeHtml('list="rep-years"')
-        ->assertSeeHtml('<option value="1998"')
-        ->set('year', ' 2012 ')
+        ->assertSeeHtml('role="listbox"')
+        ->assertSeeHtml('id="rep-year-option-1998"')
+        ->set('year', '2012')
         ->call('applyFilters')
         ->assertSee('Salma Begum')
         ->assertDontSee('Karim Uddin');

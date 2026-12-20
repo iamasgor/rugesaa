@@ -152,12 +152,15 @@ new class extends Component {
         </div>
         <div>
             <label for="alumni-year" class="sr-only">Passing year</label>
-            <input id="alumni-year" type="text" wire:model="year" list="alumni-years" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Select Passing Year" class="min-h-12 w-full rounded-lg border border-line bg-white px-4 text-base focus:outline-2 focus:outline-offset-1 focus:outline-forest">
-            <datalist id="alumni-years">
-                @foreach ($this->years as $passingYear)
-                    <option value="{{ $passingYear }}"></option>
-                @endforeach
-            </datalist>
+            <x-form.searchable-select
+                id="alumni-year"
+                wire:model="year"
+                :options="array_combine($this->years, $this->years)"
+                placeholder="Select Passing Year"
+                search-placeholder="Type a year..."
+                empty-text="No matching year"
+                class="min-h-12 rounded-lg border border-line bg-white px-4 text-base focus:outline-2 focus:outline-offset-1 focus:outline-forest"
+            />
         </div>
         <div>
             <label for="alumni-type" class="sr-only">Membership type</label>

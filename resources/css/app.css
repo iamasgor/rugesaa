@@ -68,6 +68,11 @@
     a:hover {
         color: var(--color-amber-deep);
     }
+
+    /* Hide Alpine content (e.g. an opened dropdown) until Alpine has started. */
+    [x-cloak] {
+        display: none !important;
+    }
 }
 
 /* Markdown written by admins (event descriptions, news articles). */

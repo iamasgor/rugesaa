@@ -128,14 +128,15 @@ test('the modal shows contact details to members and never opens for unlisted pr
         ->assertDontSee('Hidden Member');
 });
 
-test('the passing year can be typed, with listed years suggested', function () {
+test('the passing year is picked from a list with a search box at the top', function () {
     networkMember('Mukti Mahmud', 'LM', '1995');
     networkMember('Latifur Rahman', 'LM', '1990');
 
     Livewire::test('alumni-network')
-        ->assertSeeHtml('list="alumni-years"')
-        ->assertSeeHtml('<option value="1995"></option>')
-        ->set('year', ' 1990 ')
+        ->assertSeeHtml('role="listbox"')
+        ->assertSeeHtml('placeholder="Type a year..."')
+        ->assertSeeHtml('id="alumni-year-option-1995"')
+        ->set('year', '1990')
         ->call('applyFilters')
         ->assertSee('Latifur Rahman')
         ->assertDontSee('Mukti Mahmud')

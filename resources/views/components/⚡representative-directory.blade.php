@@ -89,12 +89,15 @@ new class extends Component {
         </div>
         <div class="flex flex-col gap-1.5">
             <label for="rep-year" class="text-sm font-semibold">Batch (passing year)</label>
-            <input id="rep-year" type="text" wire:model="year" list="rep-years" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="All batches" class="min-h-12 rounded-xs border border-line-strong bg-white px-3.5 text-base focus:outline-2 focus:outline-offset-1 focus:outline-forest">
-            <datalist id="rep-years">
-                @foreach ($this->years as $passingYear)
-                    <option value="{{ $passingYear }}" wire:key="rep-year-{{ $passingYear }}"></option>
-                @endforeach
-            </datalist>
+            <x-form.searchable-select
+                id="rep-year"
+                wire:model="year"
+                :options="array_combine(array_map('strval', $this->years), array_map('strval', $this->years))"
+                placeholder="All batches"
+                search-placeholder="Type a year..."
+                empty-text="No matching batch"
+                class="min-h-12 rounded-xs border border-line-strong bg-white px-3.5 text-base focus:outline-2 focus:outline-offset-1 focus:outline-forest"
+            />
         </div>
         <div class="flex gap-3">
             <button type="submit" class="flex min-h-12 cursor-pointer items-center gap-2 rounded-xs bg-forest px-6 text-base font-bold text-paper hover:bg-ink">
