@@ -2,10 +2,9 @@
 
 This guide takes a fresh Linux server (Ubuntu or Debian) to a running RUGESAA site, then covers every later update. It assumes you can use SSH and `sudo`, and that a domain name already points at the server.
 
-The site is a standard Laravel 13 app with a Filament admin panel at `/admin`. Besides the web server, production needs three things:
+The site is a standard Laravel 13 app with a Filament admin panel at `/admin`. Besides the web server, production needs two things:
 
-- a **queue worker**, because emails and SMS are sent in the background;
-- a **cron entry for the scheduler**, which expires memberships and checks pending payments;
+- a **cron entry for the scheduler**, which sends queued emails and SMS, expires memberships and checks pending payments;
 - **writable `storage/` and `bootstrap/cache/`** folders.
 
 ## 1. Server requirements
@@ -17,7 +16,6 @@ The site is a standard Laravel 13 app with a Filament admin panel at `/admin`. B
 | Composer | 2.x |
 | Node.js | 22, with npm (only to build the CSS and JS during deploy) |
 | Web server | Nginx (sample below) or Apache, serving the `public/` folder |
-| Process manager | Supervisor (or systemd), to keep the queue worker running |
 | Other | `git`, `cron`, an SMTP account for email, HTTPS (for example Let's Encrypt) |
 
 To check the PHP extensions on the server, run `composer check-platform-reqs --no-dev` inside the project after cloning it.
@@ -52,7 +50,7 @@ php artisan app:create-admin admin@your-domain.org --name="Your Name"
 
 > **Do not run plain `php artisan db:seed` in production.** The default seeder also creates a demo admin, `admin@example.com`, whose password is `password`. Run only the `MembershipPlanSeeder` as shown above. Running it again is safe: plans that already exist are left unchanged.
 
-Then set up the web server (section 4), the queue worker (section 5) and the scheduler (section 6). Open `https://your-domain.org` and sign in at `https://your-domain.org/admin`.
+Then set up the web server (section 4) and the scheduler (section 6). Open `https://your-domain.org` and sign in at `https://your-domain.org/admin`.
 
 ## 3. Environment file (`.env`)
 
@@ -174,28 +172,9 @@ PHP must also accept uploads of up to 10 MB. Set `upload_max_filesize = 12M` and
 
 ## 5. Queue worker
 
-Emails and SMS are sent from the queue. **If no worker is running, members get no emails or SMS.** Create `/etc/supervisor/conf.d/rugesaa-worker.conf`:
+Emails and SMS are sent from the queue. You don't run a separate worker for it: the scheduler (section 6) starts `queue:work --stop-when-empty` once a minute. It sends whatever is queued and then exits, so no worker stays running or keeps a database connection open between runs. Messages go out within about a minute.
 
-```ini
-[program:rugesaa-worker]
-command=php /var/www/rugesaa/artisan queue:work --sleep=3 --tries=3 --max-time=3600
-user=www-data
-autostart=true
-autorestart=true
-stopwaitsecs=3600
-redirect_stderr=true
-stdout_logfile=/var/www/rugesaa/storage/logs/worker.log
-```
-
-Then load it:
-
-```bash
-sudo supervisorctl reread
-sudo supervisorctl update
-sudo supervisorctl start rugesaa-worker
-```
-
-`deploy.sh` runs `queue:restart` on every deploy, so the worker picks up new code by itself.
+**Do not also run `queue:work` from Supervisor or from its own cron entry.** A worker started without `--stop-when-empty` never exits, and one started by cron every minute adds a new process each minute until MySQL reports "Too many connections".
 
 ## 6. Scheduler (cron)
 
@@ -207,6 +186,7 @@ Add one cron entry for the web server user (`sudo crontab -u www-data -e`):
 
 It runs:
 
+- the queue worker every minute, to send emails and SMS (see section 5);
 - `memberships:expire` every day at 06:00, to send renewal reminders 30 days ahead and expire lapsed memberships;
 - `payments:reconcile` every 15 minutes, to confirm PayStation payments whose callback was missed.
 
@@ -274,7 +254,7 @@ Keep copies off the server too. Admins can also export members and transactions 
 | Admin pages or the alumni directory return **500** right after a deploy | The web server user can't write to `storage/`. Run `./deploy.sh` again with the right `WEB_USER`. |
 | "Unable to locate file in Vite manifest" | The assets weren't built. Run `npm ci && npm run build`. |
 | Images and photos don't load | The storage link is missing. Run `php artisan storage:link`. |
-| No emails or SMS arrive | Check that the worker is running (`sudo supervisorctl status`), then read `storage/logs/laravel.log`. Make sure `MAIL_MAILER` isn't `log` and `SMS_ENABLED=true`. |
+| No emails or SMS arrive | Check that the scheduler cron is installed (`php artisan schedule:list` shows the `queue:work` line), then read `storage/logs/laravel.log`. Make sure `MAIL_MAILER` isn't `log` and `SMS_ENABLED=true`. |
 | Payments stay "pending" | Check the PayStation credentials and `PAYSTATION_SANDBOX=false`, that `APP_URL` is the real HTTPS address, and that the scheduler cron is installed. |
 | A `.env` change has no effect | The config is cached. Run `php artisan optimize`, then `php artisan queue:restart`. |
 | Forgot the admin password | Run `php artisan app:create-admin admin@your-domain.org` and confirm the reset. |

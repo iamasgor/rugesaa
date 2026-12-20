@@ -10,3 +10,13 @@ Artisan::command('inspire', function () {
 
 Schedule::command('memberships:expire')->dailyAt('06:00')->withoutOverlapping();
 Schedule::command('payments:reconcile')->everyFifteenMinutes()->withoutOverlapping();
+
+/*
+ * Send queued emails and SMS once a minute, then exit, so no worker stays running and holding
+ * a database connection between runs. --max-time keeps a long queue from overlapping the next run.
+ */
+Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')
+    ->name('queue-worker')
+    ->everyMinute()
+    ->withoutOverlapping(5)
+    ->runInBackground();
