@@ -281,3 +281,15 @@ test('the payment link option shows only when an unpaid membership had an unsucc
         $list->assertActionHidden(TestAction::make('sendPaymentLink')->table($membership->user));
     }
 });
+
+test('admins filter the members list by passing year', function () {
+    $from2012 = MemberProfile::factory()->create(['batch' => '2012-13'])->user;
+    $from1998 = MemberProfile::factory()->create(['batch' => '1998'])->user;
+
+    Livewire::test(ListMembers::class)
+        ->filterTable('passing_year', '2012')
+        ->assertCanSeeTableRecords([$from2012])
+        ->assertCanNotSeeTableRecords([$from1998])
+        ->resetTableFilters()
+        ->assertCanSeeTableRecords([$from2012, $from1998]);
+});

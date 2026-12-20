@@ -6,12 +6,15 @@ use App\Enums\MembershipStatus;
 use App\Enums\PaymentStatus;
 use App\Filament\Resources\Members\Actions\MemberPasswordActions;
 use App\Filament\Resources\Members\Actions\MemberPaymentActions;
+use App\Models\MemberProfile;
 use App\Models\User;
 use App\Services\SpreadsheetExport;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class MembersTable
 {
@@ -55,6 +58,17 @@ class MembersTable
                     ->date()
                     ->sortable(),
             ])
+            ->filters([
+                SelectFilter::make('passing_year')
+                    ->label('Passing year')
+                    ->placeholder('All passing years')
+                    ->searchable()
+                    ->options(fn (): array => self::passingYears())
+                    ->query(fn (Builder $query, array $data): Builder => $query->when(
+                        preg_match('/^\d{4}$/', (string) ($data['value'] ?? '')) === 1,
+                        fn (Builder $query): Builder => $query->whereHas('profile', fn (Builder $profile) => $profile->where('batch', 'like', $data['value'].'%')),
+                    )),
+            ])
             ->toolbarActions([
                 SpreadsheetExport::actions('members', [
                     'Member ID' => fn (User $user): ?string => $user->member_no,
@@ -81,5 +95,23 @@ class MembersTable
                     MemberPaymentActions::sendPaymentLink(),
                 ]),
             ]);
+    }
+
+    /**
+     * Passing years that members have on their profiles, newest first, e.g. 2012 for batch 2012-13.
+     *
+     * @return array<string, string>
+     */
+    private static function passingYears(): array
+    {
+        return MemberProfile::query()
+            ->distinct()
+            ->pluck('batch')
+            ->map(fn (string $batch): string => substr($batch, 0, 4))
+            ->filter(fn (string $year): bool => preg_match('/^\d{4}$/', $year) === 1)
+            ->unique()
+            ->sortDesc()
+            ->mapWithKeys(fn (string $year): array => [$year => $year])
+            ->all();
     }
 }
