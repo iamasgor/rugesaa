@@ -167,6 +167,17 @@ class Membership extends Model implements Payable
             : URL::signedRoute('memberships.status', $this);
     }
 
+    /**
+     * Where the member pays: renewing members pay from their checkout after logging in; new members,
+     * who cannot log in until they have paid, pay from the signed status page of their application.
+     */
+    public function paymentLinkUrl(): string
+    {
+        return $this->isRenewal()
+            ? route('memberships.checkout', $this)
+            : URL::signedRoute('memberships.status', $this);
+    }
+
     public function paymentSuccessMessage(): string
     {
         return $this->isRenewal()

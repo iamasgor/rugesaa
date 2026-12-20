@@ -27,7 +27,7 @@ class MembershipPlanForm
                     ->dehydrated(fn (string $operation): bool => $operation === 'create'),
                 TextInput::make('code')
                     ->label('Member ID code')
-                    ->helperText('Starts the member ID, e.g. LM gives LM2012001.')
+                    ->helperText('Starts the member ID, e.g. LM gives LM-0001-2012.')
                     ->maxLength(4)
                     ->alpha()
                     ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? Str::upper($state) : null),

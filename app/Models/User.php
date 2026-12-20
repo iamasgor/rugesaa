@@ -160,6 +160,18 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return ! $hasPendingRenewal && $this->lastVerifiedMembership() !== null;
     }
 
+    /**
+     * The newest membership still waiting for its fee, if any.
+     */
+    public function membershipAwaitingPayment(): ?Membership
+    {
+        return $this->memberships()
+            ->where('status', MembershipStatus::PendingPayment)
+            ->where('amount', '>', 0)
+            ->latest('id')
+            ->first();
+    }
+
     public function lastVerifiedMembership(): ?Membership
     {
         return $this->memberships()
@@ -177,7 +189,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     }
 
     /**
-     * The member number the committee issued (e.g. LM2012001), which is also the login ID.
+     * The member number the committee issued (e.g. LM-0001-2012), which is also the login ID.
      * Members registered before numbers were issued show their old portal number.
      */
     public function memberNumber(): string

@@ -13,8 +13,9 @@ use Illuminate\Database\UniqueConstraintViolationException;
 class MemberAccounts
 {
     /**
-     * Give the member a number made of the plan code, the passing year and a three-digit serial,
-     * e.g. LM2012001 for the first life member who passed in 2012. Existing numbers are kept.
+     * Give the member a number made of the plan code, a four-digit serial and the passing year,
+     * e.g. LM-0001-2012. The serial runs across all members, whatever their type or passing year,
+     * and continues from the highest serial already issued in this format. Existing numbers are kept.
      */
     public function issueNumber(User $user, MembershipPlan $plan): string
     {
@@ -22,17 +23,18 @@ class MemberAccounts
             return $user->member_no;
         }
 
-        $prefix = ($plan->code ?? 'GM').$this->passingYear($user);
+        $code = $plan->code ?? 'GM';
+        $passingYear = $this->passingYear($user);
 
         for ($attempt = 1; ; $attempt++) {
             $serial = User::query()
-                ->where('member_no', 'like', $prefix.'%')
+                ->where('member_no', 'like', '%-%-%')
                 ->pluck('member_no')
-                ->map(fn (?string $number): int => (int) substr((string) $number, strlen($prefix)))
+                ->map(fn (?string $number): int => preg_match('/^[A-Z]+-(\d+)-\d{4}$/', (string) $number, $matches) === 1 ? (int) $matches[1] : 0)
                 ->max() ?? 0;
 
             try {
-                $user->forceFill(['member_no' => $prefix.str_pad((string) ($serial + 1), 3, '0', STR_PAD_LEFT)])->save();
+                $user->forceFill(['member_no' => $code.'-'.str_pad((string) ($serial + 1), 4, '0', STR_PAD_LEFT).'-'.$passingYear])->save();
 
                 return (string) $user->member_no;
             } catch (UniqueConstraintViolationException $exception) {

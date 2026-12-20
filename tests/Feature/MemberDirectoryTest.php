@@ -3,7 +3,6 @@
 use App\Models\MemberProfile;
 use App\Models\Membership;
 use App\Models\User;
-use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
 /**
@@ -73,14 +72,14 @@ test('the directory uses the same table, filters and profile modal as the home p
         ->assertSeeInOrder(['Passing Year', 'Profession', 'Workplace', 'Membership', 'Tasnim Chowdhury', 'Hydrologist', 'CEGIS', 'View Profile']);
 });
 
-test('the directory shows mobile numbers to members but never the address', function () {
-    activeMember('Other Member', ['phone' => '+8801711000222', 'address' => 'House 9, Road 2']);
+test('the directory never shows mobile numbers, emails or the address, even to members', function () {
+    $other = activeMember('Other Member', ['phone' => '+8801711000222', 'address' => 'House 9, Road 2']);
 
     $this->actingAs(activeMember('Viewer Member'))
         ->get(route('directory'))
         ->assertSee('Other Member')
-        ->assertSee('+8801711000222')
-        ->assertSee('href="tel:+8801711000222"', false)
+        ->assertDontSee('+8801711000222')
+        ->assertDontSee($other->email)
         ->assertDontSee('House 9, Road 2');
 });
 
@@ -93,11 +92,15 @@ test('the home page never shows mobile numbers, even to members', function () {
         ->assertDontSee('+8801711000222');
 });
 
-test('the phone setting cannot be switched on from the browser', function () {
+test('members cannot find alumni by email', function () {
     $this->actingAs(activeMember('Viewer Member'));
+    activeMember('Other Member')->forceFill(['email' => 'other.member@example.com'])->save();
 
-    Livewire::test('alumni-network')->set('showPhone', true);
-})->throws(CannotUpdateLockedPropertyException::class);
+    Livewire::test('alumni-network')
+        ->set('search', 'other.member@example.com')
+        ->call('applyFilters')
+        ->assertDontSee('Other Member');
+});
 
 test('the home page search box carries the keyword into the directory', function () {
     $this->actingAs(activeMember('Viewer Member'));

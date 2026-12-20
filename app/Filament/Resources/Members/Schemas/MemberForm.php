@@ -47,9 +47,18 @@ class MemberForm
                     ->schema([
                         TextInput::make('member_no')
                             ->label('Member ID')
-                            ->disabled()
-                            ->dehydrated(false)
-                            ->placeholder('Issued when the membership is activated'),
+                            ->placeholder('Issued when the membership is activated')
+                            ->helperText('The member logs in with this ID, so tell them when you change it.')
+                            ->required(fn (User $record): bool => $record->member_no !== null)
+                            ->maxLength(20)
+                            ->regex('/^[A-Za-z0-9-]+$/')
+                            ->unique(ignoreRecord: true)
+                            ->mutateStateForValidationUsing(fn (?string $state): ?string => self::normalizeMemberNumber($state))
+                            ->dehydrateStateUsing(fn (?string $state): ?string => self::normalizeMemberNumber($state))
+                            ->validationMessages([
+                                'regex' => 'Use only letters, numbers and hyphens, for example LM-0001-2012.',
+                                'unique' => 'This member ID is already in use.',
+                            ]),
                         TextEntry::make('current_membership')
                             ->label('Current Membership')
                             ->state(fn (User $record): string => $record->currentMembership?->plan->name ?? 'No current membership'),
@@ -253,6 +262,14 @@ class MemberForm
                     ->default(true)
                     ->columnSpanFull(),
             ]);
+    }
+
+    /**
+     * Member IDs are stored in capitals without surrounding spaces, as the login form looks them up.
+     */
+    private static function normalizeMemberNumber(?string $memberNumber): ?string
+    {
+        return filled($memberNumber) ? strtoupper(trim($memberNumber)) : null;
     }
 
     /**

@@ -5,7 +5,7 @@
     $membership = $user->currentMembership;
 @endphp
 
-{{-- A listed member's profile, shown on the profile page and in the home page directory modal. Contact details are for members only. --}}
+{{-- A listed member's profile, shown on the profile page and in the home page directory modal. The address is for members only; mobile and email are never shown. --}}
 <article {{ $attributes->class(['flex flex-col gap-8']) }}>
     <header class="flex flex-wrap items-center gap-6">
         @if ($profile->photoUrl())
@@ -29,9 +29,6 @@
         <div class="flex flex-col gap-1"><dt class="text-muted">Designation</dt><dd class="font-semibold">{{ $profile->position ?: 'Not Specified' }}</dd></div>
         <div class="flex flex-col gap-1"><dt class="text-muted">Organization</dt><dd class="font-semibold">{{ $profile->organization ?: 'Not Specified' }}</dd></div>
         @if ($viewerIsMember)
-            @if (filled($user->email))
-                <div class="flex flex-col gap-1"><dt class="text-muted">Email</dt><dd class="font-semibold"><a href="mailto:{{ $user->email }}">{{ $user->email }}</a></dd></div>
-            @endif
             @if (filled($profile->address))
                 <div class="flex flex-col gap-1 sm:col-span-2"><dt class="text-muted">Address</dt><dd class="font-semibold">{{ $profile->address }}</dd></div>
             @endif

@@ -2,13 +2,18 @@
 
 use App\Enums\Degree;
 use App\Enums\MembershipStatus;
+use App\Enums\PaymentStatus;
 use App\Filament\Resources\Members\Pages\CreateMember;
 use App\Filament\Resources\Members\Pages\EditMember;
 use App\Filament\Resources\Members\Pages\ListMembers;
 use App\Models\MemberProfile;
+use App\Models\Membership;
 use App\Models\MembershipPlan;
+use App\Models\Payment;
 use App\Models\User;
 use App\Notifications\MemberLoginDetails;
+use App\Notifications\MembershipPaymentLink;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -156,6 +161,45 @@ test('editing a member keeps their own mobile number but rejects another member\
         ->assertHasFormErrors(['profile.phone' => 'unique']);
 });
 
+test('an admin changes a member ID, which the member then logs in with', function () {
+    $member = User::factory()->create(['member_no' => 'GM2012001', 'password' => 'secret']);
+    MemberProfile::factory()->for($member)->create();
+
+    Livewire::test(EditMember::class, ['record' => $member->getRouteKey()])
+        ->assertFormSet(['member_no' => 'GM2012001'])
+        ->fillForm(['member_no' => ' lm2012005 '])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($member->fresh()->member_no)->toBe('LM2012005');
+
+    auth()->logout();
+
+    $this->post(route('login'), ['login' => 'lm2012005', 'password' => 'secret'])
+        ->assertSessionHasNoErrors();
+
+    $this->assertAuthenticatedAs($member->fresh());
+});
+
+test('a member ID must be unique, well formed and cannot be cleared once issued', function () {
+    User::factory()->create(['member_no' => 'GM2012002']);
+    $member = User::factory()->create(['member_no' => 'GM2012001']);
+    MemberProfile::factory()->for($member)->create();
+
+    Livewire::test(EditMember::class, ['record' => $member->getRouteKey()])
+        ->fillForm(['member_no' => 'gm2012002'])
+        ->call('save')
+        ->assertHasFormErrors(['member_no' => 'unique'])
+        ->fillForm(['member_no' => 'GM 2012/1'])
+        ->call('save')
+        ->assertHasFormErrors(['member_no' => 'regex'])
+        ->fillForm(['member_no' => ''])
+        ->call('save')
+        ->assertHasFormErrors(['member_no' => 'required']);
+
+    expect($member->fresh()->member_no)->toBe('GM2012001');
+});
+
 test('an admin resets a member password', function () {
     $member = User::factory()->create();
     MemberProfile::factory()->for($member)->create();
@@ -185,4 +229,55 @@ test('admin accounts cannot be edited as members', function () {
     $otherAdmin = User::factory()->admin()->create();
 
     $this->get('/admin/members/'.$otherAdmin->getRouteKey().'/edit')->assertNotFound();
+});
+
+test('an admin emails a new payment link to a member whose payment failed', function () {
+    Notification::fake();
+    $membership = Membership::factory()->create(['amount' => 2000]);
+    MemberProfile::factory()->for($membership->user)->create();
+    Payment::factory()->forPayable($membership)->create(['status' => PaymentStatus::Failed]);
+
+    Livewire::test(ListMembers::class)
+        ->assertActionVisible(TestAction::make('sendPaymentLink')->table($membership->user))
+        ->callAction(TestAction::make('sendPaymentLink')->table($membership->user))
+        ->assertHasNoActionErrors();
+
+    Notification::assertSentTo($membership->user, MembershipPaymentLink::class, function (MembershipPaymentLink $notification) use ($membership): bool {
+        $mail = $notification->toMail($membership->user);
+
+        return $notification->membership->is($membership)
+            && $mail->actionUrl === $membership->paymentLinkUrl()
+            && in_array('Amount due: BDT 2,000', $mail->introLines, true);
+    });
+});
+
+test('the payment link leads a new member to the page where they can pay again', function () {
+    $membership = Membership::factory()->create();
+
+    $this->post(route('logout'));
+
+    $this->get($membership->paymentLinkUrl())->assertOk();
+});
+
+test('the payment link option shows only when an unpaid membership had an unsuccessful payment', function () {
+    $paid = Membership::factory()->active()->create();
+    Payment::factory()->forPayable($paid)->paid()->create();
+
+    $notTried = Membership::factory()->create();
+
+    $noEmail = Membership::factory()->for(User::factory()->state(['email' => null]))->create();
+    Payment::factory()->forPayable($noEmail)->create(['status' => PaymentStatus::Cancelled]);
+
+    $failedThenPaid = Membership::factory()->active()->create();
+    Payment::factory()->forPayable($failedThenPaid)->create(['status' => PaymentStatus::Failed]);
+
+    foreach ([$paid, $notTried, $noEmail, $failedThenPaid] as $membership) {
+        MemberProfile::factory()->for($membership->user)->create();
+    }
+
+    $list = Livewire::test(ListMembers::class);
+
+    foreach ([$paid, $notTried, $noEmail, $failedThenPaid] as $membership) {
+        $list->assertActionHidden(TestAction::make('sendPaymentLink')->table($membership->user));
+    }
 });

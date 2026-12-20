@@ -156,22 +156,23 @@ test('approving a new member issues a member number and sends the login details'
     $membership = Membership::factory()->for($plan, 'plan')->pendingVerification()->create();
     $membership->user->forceFill(['password' => null])->save();
     MemberProfile::factory()->for($membership->user)->create(['batch' => '2012']);
-    User::factory()->create(['member_no' => 'LM2012001']);
-    User::factory()->create(['member_no' => 'GM2012007']);
+    User::factory()->create(['member_no' => 'LM-0001-2012']);
+    User::factory()->create(['member_no' => 'GM-0007-1998']);
+    User::factory()->create(['member_no' => 'LM2012045']);
 
     $membership->approve(User::factory()->create(['is_admin' => true]));
 
     $user = $membership->user->fresh();
 
-    expect($user->member_no)->toBe('LM2012002')
+    expect($user->member_no)->toBe('LM-0008-2012')
         ->and($user->password)->not->toBeNull()
         ->and($user->hasVerifiedEmail())->toBeTrue();
 
     Notification::assertSentTo($user, MemberLoginDetails::class, function (MemberLoginDetails $notification, array $channels) use ($user): bool {
-        $this->post(route('login'), ['login' => 'lm2012002', 'password' => $notification->password]);
+        $this->post(route('login'), ['login' => 'lm-0008-2012', 'password' => $notification->password]);
         $this->assertAuthenticatedAs($user);
 
-        return $notification->memberNumber === 'LM2012002' && in_array('mail', $channels, true);
+        return $notification->memberNumber === 'LM-0008-2012' && in_array('mail', $channels, true);
     });
 });
 
@@ -184,7 +185,7 @@ test('members without a password cannot log in', function () {
     $this->assertGuest();
 });
 
-test('the first member of a category and passing year gets serial 001', function () {
+test('the first member gets serial 0001, whatever the type or passing year', function () {
     Notification::fake();
     $plan = MembershipPlan::factory()->create(['code' => 'YM']);
     $membership = Membership::factory()->for($plan, 'plan')->pendingVerification()->create();
@@ -192,7 +193,7 @@ test('the first member of a category and passing year gets serial 001', function
 
     $membership->approve(User::factory()->create(['is_admin' => true]));
 
-    expect($membership->user->fresh()->member_no)->toBe('YM2020001');
+    expect($membership->user->fresh()->member_no)->toBe('YM-0001-2020');
 });
 
 test('a free membership is active straight away and the login details are sent', function () {
@@ -204,7 +205,7 @@ test('a free membership is active straight away and the login details are sent',
     $user = User::query()->where('email', 'nusrat@example.com')->sole();
 
     expect($user->latestMembership->status)->toBe(MembershipStatus::Active)
-        ->and($user->member_no)->toBe('SA2002001')
+        ->and($user->member_no)->toBe('SA-0001-2002')
         ->and(Payment::query()->exists())->toBeFalse();
 
     Notification::assertSentTo($user, MemberLoginDetails::class);

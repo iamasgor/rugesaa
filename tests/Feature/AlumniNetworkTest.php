@@ -27,7 +27,7 @@ test('the home page shows the alumni directory instead of member benefits', func
         ->assertDontSee('LM1990001');
 });
 
-test('the list never shows email or address; the profile modal shows email to members', function () {
+test('email is never shown; the address is shown only to members in the profile modal', function () {
     $profile = networkMember('Ahsan Ali', 'GM', '1981', ['address' => 'House 47, Road 5, Nikunjo'], ['email' => 'ahsan@example.com']);
 
     Livewire::test('alumni-network')
@@ -44,7 +44,8 @@ test('the list never shows email or address; the profile modal shows email to me
         ->assertDontSee('ahsan@example.com')
         ->assertDontSee('House 47')
         ->call('showProfile', $profile->id)
-        ->assertSee('ahsan@example.com');
+        ->assertDontSee('ahsan@example.com')
+        ->assertSee('House 47');
 });
 
 test('only current members who chose to be listed appear', function () {
@@ -125,4 +126,20 @@ test('the modal shows contact details to members and never opens for unlisted pr
         ->call('showProfile', $hidden->id)
         ->assertDontSee('role="dialog"', false)
         ->assertDontSee('Hidden Member');
+});
+
+test('the passing year can be typed, with listed years suggested', function () {
+    networkMember('Mukti Mahmud', 'LM', '1995');
+    networkMember('Latifur Rahman', 'LM', '1990');
+
+    Livewire::test('alumni-network')
+        ->assertSeeHtml('list="alumni-years"')
+        ->assertSeeHtml('<option value="1995"></option>')
+        ->set('year', ' 1990 ')
+        ->call('applyFilters')
+        ->assertSee('Latifur Rahman')
+        ->assertDontSee('Mukti Mahmud')
+        ->set('year', '1980')
+        ->call('applyFilters')
+        ->assertSee('No alumni match your filters.');
 });

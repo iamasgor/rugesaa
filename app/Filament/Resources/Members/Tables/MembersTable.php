@@ -2,7 +2,10 @@
 
 namespace App\Filament\Resources\Members\Tables;
 
+use App\Enums\MembershipStatus;
+use App\Enums\PaymentStatus;
 use App\Filament\Resources\Members\Actions\MemberPasswordActions;
+use App\Filament\Resources\Members\Actions\MemberPaymentActions;
 use App\Models\User;
 use App\Services\SpreadsheetExport;
 use Filament\Actions\ActionGroup;
@@ -15,7 +18,15 @@ class MembersTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with(['profile', 'currentMembership.plan']))
+            ->modifyQueryUsing(fn ($query) => $query
+                ->with(['profile', 'currentMembership.plan'])
+                ->withExists([
+                    'memberships as awaits_membership_payment' => fn ($membership) => $membership
+                        ->where('status', MembershipStatus::PendingPayment)
+                        ->where('amount', '>', 0),
+                    'payments as has_unsuccessful_payment' => fn ($payment) => $payment
+                        ->where('status', '!=', PaymentStatus::Paid),
+                ]))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('member_no')
@@ -67,6 +78,7 @@ class MembersTable
                     MemberPasswordActions::setPassword(),
                     MemberPasswordActions::sendLoginDetails(),
                     MemberPasswordActions::sendResetLink(),
+                    MemberPaymentActions::sendPaymentLink(),
                 ]),
             ]);
     }

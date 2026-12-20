@@ -5,14 +5,12 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
-use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 /**
  * The alumni list on the home page and the members' directory. Everyone sees name, passing year,
- * profession, workplace and membership. Members see the mobile number on the directory page,
- * and the email in the "View profile" modal.
+ * profession, workplace and membership. Mobile numbers and emails are never shown.
  * Only members with a current membership who chose to appear in the directory are listed.
  */
 new class extends Component {
@@ -28,12 +26,6 @@ new class extends Component {
     ];
 
     public string $search = '';
-
-    /**
-     * Set by the members' directory page to list mobile numbers; the home page leaves it off.
-     */
-    #[Locked]
-    public bool $showPhone = false;
 
     public string $year = '';
 
@@ -87,12 +79,6 @@ new class extends Component {
         return (bool) Auth::user()?->hasMemberAccess();
     }
 
-    #[Computed]
-    public function showsPhone(): bool
-    {
-        return $this->showPhone && $this->viewerIsMember;
-    }
-
     /**
      * Passing years that have listed members, newest first.
      *
@@ -123,20 +109,19 @@ new class extends Component {
 
         return MemberProfile::query()
             ->listedInDirectory()
-            ->with(['user:id,name,email,member_no', 'user.currentMembership.plan:id,code'])
+            ->with(['user:id,name,member_no', 'user.currentMembership.plan:id,code'])
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
 
                 $query->where(function (Builder $query) use ($like): void {
                     $query->whereHas('user', function (Builder $user) use ($like): void {
-                        $user->where('name', 'like', $like)
-                            ->when($this->viewerIsMember, fn (Builder $user) => $user->orWhere('email', 'like', $like));
+                        $user->where('name', 'like', $like);
                     })
                         ->orWhere('position', 'like', $like)
                         ->orWhere('organization', 'like', $like);
                 });
             })
-            ->when(preg_match('/^\d{4}$/', $this->year) === 1, fn (Builder $query) => $query->where('batch', 'like', $this->year.'%'))
+            ->when(preg_match('/^\d{4}$/', trim($this->year)) === 1, fn (Builder $query) => $query->where('batch', 'like', trim($this->year).'%'))
             ->when($codes, fn (Builder $query, array $codes) => $query->whereHas(
                 'user.memberships',
                 fn (Builder $membership) => $membership->current()->whereHas('plan', fn (Builder $plan) => $plan->whereIn('code', $codes)),
@@ -163,16 +148,16 @@ new class extends Component {
         <div class="relative">
             <label for="alumni-search" class="sr-only">Search alumni</label>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-            <input id="alumni-search" type="search" wire:model="search" placeholder="{{ $this->viewerIsMember ? 'Search name, email, company...' : 'Search name, designation, company...' }}" class="min-h-12 w-full rounded-lg border border-line bg-white pr-4 pl-12 text-base focus:outline-2 focus:outline-offset-1 focus:outline-forest">
+            <input id="alumni-search" type="search" wire:model="search" placeholder="Search name, designation, company..." class="min-h-12 w-full rounded-lg border border-line bg-white pr-4 pl-12 text-base focus:outline-2 focus:outline-offset-1 focus:outline-forest">
         </div>
         <div>
             <label for="alumni-year" class="sr-only">Passing year</label>
-            <select id="alumni-year" wire:model="year" class="min-h-12 w-full rounded-lg border border-line bg-white px-4 text-base focus:outline-2 focus:outline-offset-1 focus:outline-forest">
-                <option value="">Select Passing Year</option>
+            <input id="alumni-year" type="text" wire:model="year" list="alumni-years" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Select Passing Year" class="min-h-12 w-full rounded-lg border border-line bg-white px-4 text-base focus:outline-2 focus:outline-offset-1 focus:outline-forest">
+            <datalist id="alumni-years">
                 @foreach ($this->years as $passingYear)
-                    <option value="{{ $passingYear }}">{{ $passingYear }}</option>
+                    <option value="{{ $passingYear }}"></option>
                 @endforeach
-            </select>
+            </datalist>
         </div>
         <div>
             <label for="alumni-type" class="sr-only">Membership type</label>
@@ -225,12 +210,6 @@ new class extends Component {
                                     @endif
                                     <div class="flex min-w-0 flex-col gap-0.5">
                                         <span class="text-[16px] leading-snug font-bold">{{ $user->name }}</span>
-                                        @if ($this->showsPhone && filled($profile->phone))
-                                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $profile->phone) }}" class="flex items-center gap-1.5 text-sm text-muted no-underline hover:text-forest">
-                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"></path></svg>
-                                                {{ $profile->phone }}
-                                            </a>
-                                        @endif
                                     </div>
                                 </div>
                             </td>
