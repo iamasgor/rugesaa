@@ -277,4 +277,6 @@
         <a href="{{ route('contact') }}" class="mt-2 flex min-h-12 items-center rounded-xs bg-forest px-6 text-base font-bold text-paper no-underline hover:bg-ink hover:text-paper">Contact the association</a>
         <x-site.social-links class="justify-center pt-2" />
     </section>
+
+    <x-site.developer-card />
 </x-layouts.site>
