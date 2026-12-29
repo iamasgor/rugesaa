@@ -14,8 +14,8 @@ class MemberAccounts
 {
     /**
      * Give the member a number made of the plan code, a four-digit serial and the passing year,
-     * e.g. LM-0001-2012. The serial runs across all members, whatever their type or passing year,
-     * and continues from the highest serial already issued in this format. Existing numbers are kept.
+     * e.g. LM-0001-2012. Each plan code has its own serial, whatever the passing year, which
+     * continues from the highest serial already issued for that code. Existing numbers are kept.
      */
     public function issueNumber(User $user, MembershipPlan $plan): string
     {
@@ -28,9 +28,9 @@ class MemberAccounts
 
         for ($attempt = 1; ; $attempt++) {
             $serial = User::query()
-                ->where('member_no', 'like', '%-%-%')
+                ->where('member_no', 'like', $code.'-%-%')
                 ->pluck('member_no')
-                ->map(fn (?string $number): int => preg_match('/^[A-Z]+-(\d+)-\d{4}$/', (string) $number, $matches) === 1 ? (int) $matches[1] : 0)
+                ->map(fn (?string $number): int => preg_match('/^'.preg_quote($code, '/').'-(\d+)-\d{4}$/', (string) $number, $matches) === 1 ? (int) $matches[1] : 0)
                 ->max() ?? 0;
 
             try {

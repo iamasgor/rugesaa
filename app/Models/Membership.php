@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 
 /**
@@ -180,6 +181,10 @@ class Membership extends Model implements Payable
 
     public function paymentSuccessMessage(): string
     {
+        if ($this->needsPayment()) {
+            return 'Payment received, but it is less than the fee of the membership you chose. Please contact the committee to complete your registration.';
+        }
+
         return $this->isRenewal()
             ? 'Payment received. Your membership has been renewed.'
             : 'Payment received. Your membership is active, and your member ID and password have been sent by SMS.';
@@ -188,10 +193,18 @@ class Membership extends Model implements Payable
     /**
      * A paid membership activates at once, with no committee check: new members get their
      * member ID and password by SMS, and renewals start when the previous period ends.
+     * A payment opened before the applicant switched to a dearer plan does not cover the new fee,
+     * so the membership stays unpaid for the committee to sort out.
      */
     public function markAsPaid(Payment $payment): void
     {
         if ($this->status !== MembershipStatus::PendingPayment) {
+            return;
+        }
+
+        if ($payment->amount < $this->amount) {
+            Log::warning('Membership payment is lower than the fee due', ['invoice_number' => $payment->tran_id, 'paid' => $payment->amount, 'due' => $this->amount]);
+
             return;
         }
 

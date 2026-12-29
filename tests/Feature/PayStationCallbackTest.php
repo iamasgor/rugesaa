@@ -144,3 +144,14 @@ test('the reconcile job confirms payments whose customer never came back', funct
 test('the reconcile job is scheduled', function () {
     $this->artisan('schedule:list')->expectsOutputToContain('payments:reconcile');
 });
+
+test('a payment opened for a cheaper plan does not activate a dearer one chosen since', function () {
+    fakeTransactionStatus();
+    $this->membership->update(['amount' => 10000]);
+
+    $this->get(route('payments.paystation.callback', payStationCallback()))
+        ->assertSessionHas('status', fn (string $message): bool => str_contains($message, 'less than the fee'));
+
+    expect($this->payment->fresh()->status)->toBe(PaymentStatus::Paid)
+        ->and($this->membership->fresh()->status)->toBe(MembershipStatus::PendingPayment);
+});
