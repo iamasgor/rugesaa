@@ -4,7 +4,7 @@
     "type": "project",
     "description": "The official Laravel starter kit for Livewire.",
     "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    "license": "proprietary",
     "require": {
         "php": "^8.3",
         "filament/filament": "^5.11",
